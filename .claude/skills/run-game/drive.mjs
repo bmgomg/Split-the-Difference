@@ -108,7 +108,11 @@ const waitFor = async (fn, ms = 20000) => {
 
 // waits for the button to say this (its words take turns), then presses it
 const pressWhen = async (text) => {
-	await waitFor(async () => (await label())?.toLowerCase().startsWith(text));
+	const showing = async () => (await label())?.toLowerCase().startsWith(text);
+
+	// a fresh turn of it, so the press can't land after it's gone (a slow screenshot can eat most of a turn)
+	await waitFor(async () => !(await showing()));
+	await waitFor(showing);
 	await sleep(250);
 	await press();
 };

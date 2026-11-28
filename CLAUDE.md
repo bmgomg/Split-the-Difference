@@ -30,7 +30,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
   open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the halves" (the designer's call, to try).
 - A perfect streak (`STREAK_FROM`, 3; 0 turns it off): 3-star rounds in a row; from the third on, each earns a bonus
-  star ("Perfect ×3 +1★"), and the line below the button shows the streak from 2 on. The average at the end counts the
+  star ("Perfect! +1★"), and the line below the button shows the streak ("Perfect streak ×3") from 2 on. The average at the end counts the
   rounds' own stars only.
 - Leaving the window or hiding the tab pauses (the button says Resume, then Home); the pass carries on from the color that was
   showing. The game is saved on each round, on a pause and as the page goes; a reload offers it on the launcher.
@@ -71,6 +71,15 @@ it and crosses the center; a win swells it, with a ring off the center. The cent
 - `scripts/icon.html` and `sh scripts/render-icons.sh`: the icons and favicon: the button, red | blue, purple in the
   center. `scripts/build-itch.js`: the itch.io build.
 - `.claude/skills/run-game`: drives the game in headless Chrome and saves screenshots.
+- `itch/`: the itch.io art, after Stage Four's. Pages drawn from `art.js` (the button as an SVG string, after
+  `One Button.svelte`, and the loop the GIFs play: two rounds, each won on its first pass) and `common.css` (the game's
+  fonts and title): `cover.html` (#cover 630 × 500, #embed 640 × 360, the Embed BG behind itch's Run game button, as the
+  game runs full screen, so its middle stays clear; #social 1200 × 630; #wide 840 × 360; `-preview` adds a stand-in Run
+  game button, `@<secs>` shows a moment), `logo.html` (1000 × 300, on transparency), `rules.html` (how to play, 450 ×
+  460 at 2×), `tile.html` (a seamless 960 × 960 background; set the page's background color to #121116). `sh
+itch/render.sh` renders the stills; `node itch/cover-gif.mjs [layout]` the GIFs (cover, embed, wide; ffmpeg; each
+  well under itch's ~3 MB); `node itch/screenshots.mjs`, with the dev server running, the screenshots, 720 × 1280,
+  played for real by Space, the stats seeded.
 
 ## Look
 

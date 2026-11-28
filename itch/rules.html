@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>One Button rules</title>
+		<!-- How to play, in a picture, for the itch.io page's text: 450 × 460, rendered at 2× by render.sh. Three steps,
+		     each a small button and a line, nothing more: the halves; the colors taking turns; the press on the mix. -->
+		<link rel="stylesheet" href="common.css" />
+		<style>
+			body {
+				width: 450px;
+				height: 460px;
+				display: grid;
+				align-content: center;
+				gap: 22px;
+				box-sizing: border-box;
+				padding: 0 28px;
+			}
+
+			.step {
+				display: grid;
+				grid-template-columns: 118px 1fr;
+				align-items: center;
+				gap: 22px;
+			}
+
+			.btn {
+				position: relative;
+				filter: drop-shadow(0 8px 12px #000000b0);
+			}
+
+			.line {
+				text-wrap: pretty;
+				font-size: 17px;
+				line-height: 1.4;
+				color: #ece9e3e0;
+			}
+
+			b {
+				color: var(--ink);
+			}
+
+			.nw {
+				white-space: nowrap;
+			}
+
+			.mix {
+				margin-top: 6px;
+				display: inline-flex;
+				gap: 4px;
+				align-items: center;
+				vertical-align: -3px;
+			}
+
+			.dot {
+				width: 14px;
+				height: 14px;
+				border-radius: 50%;
+				background-image: radial-gradient(circle at 36% 26%, #ffffff80, #ffffff10 45%, #0000002e 100%);
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="step">
+			<div class="btn" id="b1"></div>
+			<div>
+				<div class="line">Two colors split the button.</div>
+			</div>
+		</div>
+		<div class="step">
+			<div class="btn" id="b2"></div>
+			<div>
+				<div class="line">In its center, the five others take turns.</div>
+			</div>
+		</div>
+		<div class="step">
+			<div class="btn" id="b3"></div>
+			<div>
+				<div class="line"><span class="nw">Press when the center shows</span> <b class="nw">the mix of the two halves</b>:<br /><span class="mix" id="mix"></span></div>
+			</div>
+		</div>
+
+		<script type="module">
+			import { COLOR, button } from './art.js';
+
+			const $ = (s) => document.querySelector(s);
+			$('#b1').innerHTML = button({ size: 118, a: 4, b: 1 });
+			$('#b2').innerHTML = button({ size: 118, a: 4, b: 1, center: 6, ring: 0.55 });
+			$('#b3').innerHTML = button({ size: 118, a: 4, b: 1, center: 5, ring: 0.4, burst: 0.35 });
+			const dot = (c) => `<span class="dot" style="background-color: ${COLOR[c]}"></span>`;
+			$('#mix').innerHTML = `${dot(4)}+${dot(1)}=${dot(5)}`;
+		</script>
+	</body>
+</html>

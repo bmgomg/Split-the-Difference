@@ -156,10 +156,11 @@ G.setHooks({
 		persistGame();
 	},
 	show: (color) => sfx.show(color),
-	hit: (stars, bonus, streak) => {
+	hit: (stars, bonus) => {
 		ss.hitId++;
 		sfx.hit(stars, bonus);
-		say(bonus ? `Perfect ×${streak}  +${bonus}★` : HIT_WORDS[stars], 'hit');
+		// (the streak's count is the hint's, below)
+		say(bonus ? `Perfect! +${bonus}★` : HIT_WORDS[stars], 'hit');
 	},
 	wrong: () => {
 		ss.wrongId++;

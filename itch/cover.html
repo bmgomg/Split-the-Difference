@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>One Button cover</title>
+		<!-- The itch.io art, rendered by render.sh (stills) and cover-gif.mjs (the GIFs). Layouts:
+		     #cover     630 × 500, the cover image: the title over the button
+		     #embed     640 × 360, the Embed BG, shown behind itch's Run game button (the game runs full screen), which
+		                sits in the middle: the title on its left, the button on its right
+		     #social    1200 × 630, the social media image: the title on the left, the button on the right
+		     #wide      840 × 360, the wide cover: the same, smaller
+		     #<layout>-preview adds a stand-in Run game button, to check the layout; #<layout>@<secs> shows that moment.
+		     The button plays art.js's loop: two rounds, each won on its first pass (the halves spin in, the colors take
+		     turns, the press on the mix, the win); the stills are one moment of it (STILL). -->
+		<link rel="stylesheet" href="common.css" />
+		<style>
+			.head {
+				position: absolute;
+				display: grid;
+				justify-items: center;
+				translate: -50% 0;
+			}
+
+			.title {
+				position: static;
+			}
+
+			/* the idea: two colors and their mix, as on the launcher, and a line under them */
+			.idea {
+				position: absolute;
+				display: grid;
+				justify-items: center;
+				translate: -50% 0;
+			}
+
+			.eq {
+				display: flex;
+				align-items: center;
+			}
+
+			.disc {
+				border-radius: 50%;
+				background-image: radial-gradient(circle at 36% 26%, #ffffff80, #ffffff10 45%, #0000002e 100%);
+				box-shadow:
+					0 3px 8px #00000080,
+					inset 0 0 0 1px #00000030;
+			}
+
+			.op {
+				fill: none;
+				stroke: var(--dim);
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.say {
+				color: #ece9e3d0;
+				white-space: nowrap;
+			}
+
+			.run {
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				translate: -50% -50%;
+				width: 145px;
+				height: 49px;
+				display: grid;
+				place-content: center;
+				border-radius: 3px;
+				background: #ff2449;
+				color: white;
+				font: bold 19px sans-serif;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="halo"></div>
+		<div class="glow"></div>
+		<div class="btn"></div>
+		<div class="head">
+			<div class="title"><span class="small"></span><span class="big"></span></div>
+			<div class="pips"></div>
+			<div class="tagline"></div>
+		</div>
+		<div class="idea">
+			<div class="eq"></div>
+			<div class="say">Press when the center shows the mix.</div>
+		</div>
+		<div class="stars"></div>
+		<div class="word"></div>
+
+		<script type="module">
+			import { TAGLINE, TITLE } from '../src/const.js';
+			import { COLOR, button, frames, star, stateAt } from './art.js';
+
+			// Each layout: the page; the title block (centered on x, its top at top; title, pips and tagline sizes, 0 for
+			// none); the button (its center and size); the stars and the word under it (sizes, 0 for none, and their tops).
+			const LAYOUTS = {
+				cover: {
+					W: 630,
+					H: 500,
+					head: { x: 315, top: 20, title: 46, pips: 9, tagline: 0 },
+					button: { x: 315, y: 335, size: 300 },
+					stars: { size: 0 },
+					word: { size: 0 }
+				},
+				embed: {
+					W: 640,
+					H: 360,
+					head: { x: 122, top: 112, title: 28, pips: 7, tagline: 13 },
+					button: { x: 522, y: 180, size: 228 },
+					stars: { size: 0 },
+					word: { size: 0 }
+				},
+				social: {
+					W: 1200,
+					H: 630,
+					head: { x: 370, top: 170, title: 66, pips: 13, tagline: 26 },
+					idea: { x: 370, top: 400, disc: 40, say: 0 },
+					button: { x: 870, y: 315, size: 450 },
+					stars: { size: 0 },
+					word: { size: 0 }
+				},
+				wide: {
+					W: 840,
+					H: 360,
+					head: { x: 245, top: 98, title: 46, pips: 10, tagline: 18 },
+					button: { x: 615, y: 180, size: 290 },
+					stars: { size: 0 },
+					word: { size: 0 }
+				}
+			};
+			// the still: round one's win, its ring halfway out
+			const STILL = 3.55;
+
+			const [name, at] = location.hash.slice(1).split('@');
+			const L = LAYOUTS[name.split('-')[0]] ?? LAYOUTS.cover;
+			const $ = (s) => document.querySelector(s);
+
+			document.body.style.width = L.W + 'px';
+			document.body.style.height = L.H + 'px';
+
+			// the title block
+			const { x, top, title, pips, tagline } = L.head;
+			Object.assign($('.head').style, { left: x + 'px', top: top + 'px' });
+			$('.title').style.fontSize = title + 'px';
+			$('.small').textContent = TITLE[0];
+			$('.big').textContent = TITLE[1];
+			$('.pips').style.gap = pips * 0.8 + 'px';
+			$('.pips').style.marginTop = pips * 1.5 + 'px';
+			$('.pips').innerHTML = [4, 6, 2, 3, 1, 5, 7]
+				.map(
+					(c) =>
+						`<span style="width: ${pips}px; height: ${pips}px; background-color: ${COLOR[c]}; box-shadow: 0 0 ${pips}px ${COLOR[c]}88"></span>`
+				)
+				.join('');
+
+			if (tagline) {
+				$('.tagline').textContent = TAGLINE;
+				$('.tagline').style.fontSize = tagline + 'px';
+				$('.tagline').style.marginTop = tagline * 0.7 + 'px';
+			} else {
+				$('.tagline').remove();
+			}
+
+			// the button, its halo and glow round it
+			const B = L.button;
+			const place = (el, margin) =>
+				Object.assign(el.style, {
+					left: B.x - B.size / 2 - margin + 'px',
+					top: B.y - B.size / 2 - margin + 'px',
+					width: B.size + 2 * margin + 'px',
+					height: B.size + 2 * margin + 'px'
+				});
+			place($('.halo'), B.size * 0.12);
+			place($('.glow'), B.size * 0.3);
+			place($('.btn'), 0);
+
+			// the idea, if the layout has room for it
+			if (L.idea) {
+				const { x: ix, top: itop, disc, say } = L.idea;
+				const d = (c) => `<div class="disc" style="width: ${disc}px; height: ${disc}px; background-color: ${COLOR[c]}"></div>`;
+				const op = (path, w) =>
+					`<svg class="op" viewBox="0 0 ${w} 16" style="width: ${disc * 0.42 * (w / 14)}px; height: ${disc * 0.48}px; margin: 0 ${disc * 0.22}px; stroke-width: 2"><path d="${path}"/></svg>`;
+				Object.assign($('.idea').style, { left: ix + 'px', top: itop + 'px' });
+				$('.eq').innerHTML = d(4) + op('M7 3.5v9M2.5 8h9', 14) + d(1) + op('M2.5 8h14.5M12.5 3.5 17 8l-4.5 4.5', 20) + d(5);
+				if (say) {
+					$('.say').style.fontSize = say + 'px';
+					$('.say').style.marginTop = say * 0.9 + 'px';
+				} else {
+					$('.say').remove();
+				}
+			} else {
+				$('.idea').remove();
+			}
+
+			if (name.endsWith('-preview')) {
+				document.body.insertAdjacentHTML('beforeend', '<div class="run">Run game</div>');
+			}
+
+			const show = (t) => {
+				const s = stateAt(t);
+				$('.btn').innerHTML = button({ size: B.size, ...s });
+				$('.halo').style.rotate = t * 15 + 'deg';
+				$('.glow').style.backgroundColor = s.center ? COLOR[s.center] : 'transparent';
+				$('.glow').style.opacity = s.center ? 0.5 : 0;
+
+				if (L.stars.size) {
+					Object.assign($('.stars').style, { left: 0, right: 0, top: L.stars.top + 'px', gap: L.stars.size * 0.25 + 'px' });
+					$('.stars').innerHTML = [0, 1, 2].map((i) => star(L.stars.size, 1, i < s.stars ? 1.15 : 1)).join('');
+				}
+
+				if (L.word.size) {
+					Object.assign($('.word').style, { left: B.x + 'px', top: L.word.top + 'px', fontSize: L.word.size + 'px' });
+					$('.word').textContent = s.word;
+				}
+			};
+
+			await document.fonts.ready;
+			show(Number(at ?? STILL));
+
+			// for cover-gif.mjs
+			window.frames = frames;
+			window.show = ({ t }) => show(t);
+			window.loaded = true;
+		</script>
+	</body>
+</html>

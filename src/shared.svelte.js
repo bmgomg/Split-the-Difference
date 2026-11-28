@@ -1,6 +1,6 @@
 // The store `ss`: the page shown, what the game shows (copied from game.js's S every frame by sync), the stats, the
 // saved game, and what the one button says and does.
-import { APP_STATE } from './const';
+import { APP_STATE, ASIDE_MS } from './const';
 import * as G from './game';
 import { sfx } from './sfx';
 import { sound, startMusic, toggleMusic, toggleSfx } from './sound.svelte';
@@ -29,15 +29,15 @@ export const ss = $state({
 // ---------- the button ----------
 
 // What the one button says, and does, as things stand: a list of labels (each said in turn, for ROTATE_MS), or null
-// when it's the game itself. A label's act names it: a switch's words change (Mute, Unmute), its place doesn't.
-const HOME = { text: 'Home', act: 'home' };
+// when it's the game itself; ms, how long it's said for, if not ROTATE_MS. A label's act names it: a switch's words change (Mute, Unmute), its place doesn't.
+const HOME = { text: 'Home', act: 'home', ms: ASIDE_MS };
 
 export const labels = () => {
 	if (ss.page === 'home') {
 		return [
 			{ text: 'Next', act: 'next' },
-			{ text: sound.sfx ? 'Mute sounds' : 'Unmute sounds', act: 'sfx' },
-			{ text: sound.music ? 'Mute music' : 'Unmute music', act: 'music' }
+			{ text: sound.sfx ? 'Mute sounds' : 'Unmute sounds', act: 'sfx', ms: ASIDE_MS },
+			{ text: sound.music ? 'Mute music' : 'Unmute music', act: 'music', ms: ASIDE_MS }
 		];
 	}
 
@@ -52,6 +52,10 @@ export const labels = () => {
 	}
 
 	const phase = ss.g.phase;
+
+	if (phase === 'ready') {
+		return [{ text: 'Start', act: 'start' }, HOME];
+	}
 
 	if (phase === 'paused') {
 		return [{ text: 'Resume', sub: `round ${ss.g.round}`, act: 'resume' }, HOME];
@@ -76,9 +80,11 @@ export function act(what) {
 		ss.record = false;
 		ss.feedback = null;
 		ss.saved = false;
+		goTo('game');
+	} else if (what === 'start') {
+		G.start();
 		sfx.start();
 		startMusic();
-		goTo('game');
 	} else if (what === 'resume') {
 		G.resume();
 		ss.saved = false;

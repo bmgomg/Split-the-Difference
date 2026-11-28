@@ -24,6 +24,11 @@
 			color: var(--ink);
 		}
 
+		/* lines as full as they go, but never a word alone on the last */
+		p {
+			text-wrap: pretty;
+		}
+
 		.nohi {
 			-webkit-tap-highlight-color: transparent;
 			-webkit-touch-callout: none;

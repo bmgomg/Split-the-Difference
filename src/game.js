@@ -101,9 +101,30 @@ export const stake = () => {
 	return Math.max(0, 1 - (S.idx + S.t / S.show) / PASS);
 };
 
+// a new game waits, ready, for a press (start) before its first round, for the rules below the button to be read
 export function newGame() {
-	Object.assign(S, { round: 0, results: [], score: 0, won: 0, shown: 0, a: 0, b: 0, answer: 0 });
-	startRound();
+	Object.assign(S, {
+		round: 0,
+		results: [],
+		score: 0,
+		won: 0,
+		shown: 0,
+		a: 0,
+		b: 0,
+		answer: 0,
+		chances: STARS,
+		pass: 0,
+		idx: 0,
+		t: 0,
+		order: [],
+		phase: 'ready'
+	});
+}
+
+export function start() {
+	if (S.phase === 'ready') {
+		startRound();
+	}
 }
 
 function startRound() {

@@ -33,12 +33,29 @@ beforeEach(() => {
 		)
 	);
 	G.newGame();
+	G.start();
+});
+
+describe('a new game', () => {
+	it('waits, ready, for a press before its first round', () => {
+		G.newGame();
+		expect(S.phase).toBe('ready');
+		run(10);
+		expect(S.phase).toBe('ready');
+		expect(S.round).toBe(0);
+		expect(G.press()).toBe(null);
+		expect(G.snapshot()).toBe(null);
+		G.start();
+		expect(S.phase).toBe('intro');
+		expect(S.round).toBe(1);
+	});
 });
 
 describe('a round', () => {
 	it('mixes the halves by XOR into a third color', () => {
 		for (let i = 0; i < 50; i++) {
 			G.newGame();
+			G.start();
 			expect(S.a).not.toBe(S.b);
 			expect(S.answer).toBe(S.a ^ S.b);
 			expect([S.a, S.b]).not.toContain(S.answer);
@@ -145,6 +162,7 @@ describe('pausing and saving', () => {
 		const snap = JSON.parse(JSON.stringify(G.snapshot()));
 		const { a, b, round, score } = S;
 		G.newGame();
+		G.start();
 		G.restore(snap);
 		expect(S.phase).toBe('paused');
 		expect([S.a, S.b, S.round, S.score]).toEqual([a, b, round, score]);

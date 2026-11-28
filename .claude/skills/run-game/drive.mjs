@@ -134,7 +134,11 @@ try {
 	console.log('launcher', JSON.stringify(await state()));
 
 	await pressWhen('play');
-	await sleep(1000);
+	await sleep(900);
+	await shot('3a-ready.png');
+	console.log('ready', JSON.stringify(await state()));
+	await pressWhen('start');
+	await sleep(600);
 	await shot('3-intro.png');
 	await waitFor(() => evaluate("G.S.phase === 'cycle'"));
 	await sleep(500);
@@ -198,6 +202,11 @@ try {
 	await tap();
 	await sleep(1200);
 	await waitFor(async () => (await label())?.startsWith('Play'));
+	await sleep(250);
+	await tap();
+	await sleep(900);
+	await shot('10b-phone-ready.png');
+	await waitFor(async () => (await label())?.startsWith('Start'));
 	await sleep(250);
 	await tap();
 	await sleep(3000);

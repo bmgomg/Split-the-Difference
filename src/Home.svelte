@@ -3,7 +3,7 @@
 	import { TAGLINE, TITLE } from './const';
 	import { COLORS, COLOR } from './game';
 
-	// Home: the title above the button, the rules below it. The button says Next, and in turn, Mute sounds and Mute music.
+	// Home: the title above the button, how to play below it (the stars' rules are the game's, before its first round). The button says Next, and in turn, Mute sounds and Mute music.
 </script>
 
 <div class="top" style="height: {BUTTON_TOP}px;">
@@ -23,10 +23,6 @@
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	<p>Two colors split the button. In its center, the five others take turns.</p>
 	<p>Press when the center shows <b>the mix of the two halves</b>.</p>
-	<p class="stars">
-		First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>, fourth none. A
-		wrong press costs a star. Miss the fourth time, and it's over.
-	</p>
 	<p class="one">One button. That’s all there is.</p>
 </div>
 
@@ -114,16 +110,6 @@
 
 	b {
 		color: var(--ink);
-	}
-
-	.gold {
-		color: var(--gold);
-		letter-spacing: -0.05em;
-	}
-
-	.stars {
-		font-size: 15px;
-		color: var(--dim);
 	}
 
 	.one {

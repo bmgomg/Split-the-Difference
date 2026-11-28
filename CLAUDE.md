@@ -12,6 +12,9 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 
 - A color is three pigments, three bits: red 100, yellow 010, blue 001. Two colors mix by XOR: pigments they share cancel
   out. Seven colors: the rainbow's six and umber (111). Any two different colors mix into a third, different from both.
+- A new game (Play, New game, Play again) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
+  there from Home, to be read at the moment they matter; the designer's call); Start begins the first round, and the
+  music. Resume needs no Start.
 - A round: two colors split the button, left and right; their mix is the answer. The five other colors take turns in the
   center, a pass showing each once, in a new order each pass. The round opens with the halves alone for a moment
   (`INTRO`), and the answer is never the first color of a round, nor does a pass start with the color just shown.
@@ -30,7 +33,8 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 
 `One Button.svelte`, always in the middle (`BUTTON`, 290 px), above the pages, which push each other round it. It's the
 game itself while a round is on; otherwise it says what a press does, and when there's more than one thing, it says each
-in turn for `ROTATE_MS` (3 s), a rainbow ring round its rim running out, dots under the words for which of them it is;
+in turn, the main things for `ROTATE_MS` (3 s), the asides (Home, the sound switches) for `ASIDE_MS` (2 s), a switch
+just flipped for a whole 3 s (the designer's call),, a rainbow ring round its rim running out, dots under the words for which of them it is;
 a press within `ROTATE_GRACE_MS` of a change means the words before. What it says, by page (`labels()` in
 `shared.svelte.js`):
 
@@ -38,7 +42,7 @@ a press within `ROTATE_GRACE_MS` of a change means the words before. What it say
   and is said for a whole turn, to flip back).
 - The launcher: Play · Home, or with a saved game, Resume (its round and score under it) · Home · New game (Home
   between, so a press meant for Resume landing late goes Home, the game still saved, not to a new game).
-- The game: paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
+- The game: ready, Start · Home; paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
   Home (the designer's calls).
 
 Its face rolls round once as the pages push, the way they go, and spins its halves in each round; a wrong press shakes

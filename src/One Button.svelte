@@ -1,4 +1,5 @@
 <script>
+	import { untrack } from 'svelte';
 	import { BUTTON, BUTTON_TOP, DX, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS, TRAINING_ROUNDS } from './const';
 	import { COLOR, PIGMENTS } from './game';
 	import { act, labels, ss } from './shared.svelte';
@@ -28,12 +29,16 @@
 
 	let idx = $state(0);
 	let since = $state(0);
+	// how long the words now shown stay: theirs (ms), or ROTATE_MS
+	let dwell = $state(ROTATE_MS);
+	const dwellOf = (l) => l?.ms ?? ROTATE_MS;
 	let changedAt = 0;
 	let now = $state(0);
 
 	$effect(() => {
 		void listKey;
 		idx = 0;
+		dwell = dwellOf(untrack(() => list)?.[0]);
 		since = performance.now();
 		changedAt = 0;
 	});
@@ -43,9 +48,10 @@
 		const step = (t) => {
 			now = t;
 
-			if (list && list.length > 1 && t - since >= ROTATE_MS) {
-				since += ROTATE_MS * Math.floor((t - since) / ROTATE_MS);
+			if (list && list.length > 1 && t - since >= dwell) {
+				since = t - Math.min(t - since - dwell, 100);
 				idx = (idx + 1) % list.length;
+				dwell = dwellOf(list[idx]);
 				changedAt = t;
 				sfx.flip();
 			}
@@ -59,7 +65,7 @@
 
 	const label = $derived(list ? list[Math.min(idx, list.length - 1)] : null);
 	const rotating = $derived(list && list.length > 1);
-	const rimLeft = $derived(rotating ? Math.max(0, 1 - (now - since) / ROTATE_MS) : 0);
+	const rimLeft = $derived(rotating ? Math.max(0, 1 - (now - since) / dwell) : 0);
 
 	// ---------- pressing ----------
 
@@ -85,6 +91,7 @@
 			if (meant.act === 'sfx' || meant.act === 'music') {
 				idx = meantIdx;
 				since = performance.now();
+				dwell = ROTATE_MS;
 			}
 
 			act(meant.act);

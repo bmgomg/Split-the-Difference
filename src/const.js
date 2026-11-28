@@ -17,6 +17,9 @@ export const PAGE_SLIDE_MS = 500;
 
 // a button with more than one thing to say says each for this long, a ring round its rim running out meanwhile
 export const ROTATE_MS = 3000;
+// the asides (Home, the sound switches) step aside sooner, the main thing back the quicker; a switch just flipped
+// still gets ROTATE_MS, to be flipped back
+export const ASIDE_MS = 2000;
 // a press this soon after the button changed its words still means the words before
 export const ROTATE_GRACE_MS = 220;
 

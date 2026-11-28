@@ -6,8 +6,8 @@
 	import Stars from './Stars.svelte';
 	import { rise } from './utils';
 
-	// The game page: above the button, the round, the score and the best, and the stars at stake; below it, a word on
-	// each event, a hint, and at the end, how it went.
+	// The game page: above the button, the round, the score and the best, and the stars at stake; below it, before the
+	// first round the stars' rules, then a word on each event, a hint, and at the end, how it went.
 	const g = $derived(ss.g);
 
 	const over = $derived(g.phase === 'over');
@@ -56,6 +56,19 @@
 				<span style="color: {COLOR[g.a]}">{NAME[g.a]}</span> + <span style="color: {COLOR[g.b]}">{NAME[g.b]}</span> makes
 				<b style="color: {COLOR[g.answer]}">{NAME[g.answer]}</b>
 			</div>
+		</div>
+	{:else if g.phase === 'ready'}
+		<!-- where the hint will be, below the room for the words on each event -->
+		<div class="say"></div>
+		<div class="end" in:rise>
+			<p class="rules">
+				<span class="nw">
+					First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>, fourth
+					none.
+				</span>
+				<span class="nw">A wrong press costs a star.</span>
+				<span class="nw">Miss the fourth time, and it’s over.</span>
+			</p>
 		</div>
 	{:else if g.phase === 'paused'}
 		<div class="end" in:rise>
@@ -197,6 +210,26 @@
 
 	.gold {
 		color: var(--gold);
+	}
+
+	.rules {
+		/* the hint's margin, less the first line's extra leading, so the two lines sit level */
+		margin: 20px 0 0;
+		padding: 0 20px;
+		font-size: 15.5px;
+		line-height: 1.5;
+		color: #ece9e3d0;
+	}
+
+	.gold.nw,
+	.rules .gold {
+		letter-spacing: -0.05em;
+	}
+
+	/* a sentence a line */
+	.nw {
+		display: block;
+		white-space: nowrap;
 	}
 
 	.record {

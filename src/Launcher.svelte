@@ -111,7 +111,7 @@
 
 	.bottom {
 		align-content: start;
-		padding-top: 30px;
+		padding-top: 46px;
 	}
 
 	.mixes {
@@ -143,7 +143,7 @@
 
 	.caption {
 		font-family: RC;
-		font-size: 15px;
+		font-size: 17px;
 		color: var(--dim);
 	}
 </style>

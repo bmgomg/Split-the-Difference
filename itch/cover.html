@@ -11,7 +11,7 @@
 		     #wide      840 × 360, the wide cover: the same, smaller
 		     #<layout>-preview adds a stand-in Run game button, to check the layout; #<layout>@<secs> shows that moment.
 		     The button plays art.js's loop: two rounds, each won on its first pass (the halves spin in, the colors take
-		     turns, the press on the mix, the win); the stills are one moment of it (STILL). -->
+		     turns, the press on the mix, the win); the stills are its first frame (FIRST: the mix in the center, before the press). -->
 		<link rel="stylesheet" href="common.css" />
 		<style>
 			.head {
@@ -93,7 +93,7 @@
 
 		<script type="module">
 			import { TAGLINE, TITLE } from '../src/const.js';
-			import { COLOR, button, frames, star, stateAt } from './art.js';
+			import { COLOR, FIRST, button, frames, star, stateAt } from './art.js';
 
 			// Each layout: the page; the title block (centered on x, its top at top; title, pips and tagline sizes, 0 for
 			// none); the button (its center and size); the stars and the word under it (sizes, 0 for none, and their tops).
@@ -132,8 +132,6 @@
 					word: { size: 0 }
 				}
 			};
-			// the still: round one's win, its ring halfway out
-			const STILL = 3.55;
 
 			const [name, at] = location.hash.slice(1).split('@');
 			const L = LAYOUTS[name.split('-')[0]] ?? LAYOUTS.cover;
@@ -219,7 +217,7 @@
 			};
 
 			await document.fonts.ready;
-			show(Number(at ?? STILL));
+			show(Number(at ?? FIRST));
 
 			// for cover-gif.mjs
 			window.frames = frames;

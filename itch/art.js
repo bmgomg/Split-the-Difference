@@ -186,5 +186,10 @@ export function stateAt(t) {
 	return s;
 }
 
-// the loop's frames, `step` seconds apart, for cover-gif.mjs
-export const frames = (step) => Array.from({ length: Math.round(LOOP / step) }, (_, i) => ({ t: i * step, ms: step * 1000 }));
+// The moment the GIFs start at, and the stills show: round one's mix in the center, a moment before the press (red |
+// blue, purple between, as the icon). A GIF's first frame is what shows while it's still, so not the round's start, its
+// center empty.
+export const FIRST = SPIN + LOOK + (ROUNDS[0].order.length - 1) * SHOW + 0.3;
+
+// the loop's frames, `step` seconds apart, from FIRST round to FIRST again, for cover-gif.mjs
+export const frames = (step) => Array.from({ length: Math.round(LOOP / step) }, (_, i) => ({ t: FIRST + i * step, ms: step * 1000 }));

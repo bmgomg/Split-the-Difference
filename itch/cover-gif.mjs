@@ -1,6 +1,6 @@
 // Renders cover.gif, embed-bg.gif and wide-cover.gif, cover.html animated: art.js's loop, two rounds won on their first
 // pass. node itch/cover-gif.mjs [layout]
-// (needs Edge or Chrome, and ffmpeg on the PATH; CHROME=… picks another browser)
+// (needs Chrome or Edge, and ffmpeg on the PATH; CHROME=… picks another browser)
 //
 // Stage Four's itch/cover-gif.mjs: it drives headless Edge over the DevTools protocol, cover.html lists the loop's frames
 // (window.frames) and draws each (window.show), the browser photographs it, ffmpeg makes a looping GIF.
@@ -13,8 +13,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = [
 	process.env.CHROME,
-	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+	// Chrome first: headless Edge stopped answering screenshots partway through (Nov 2026)
 	'C:/Program Files/Google/Chrome/Application/chrome.exe',
+	'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 	'/usr/bin/google-chrome',
 	'/usr/bin/chromium'
 ].find((p) => p && fs.existsSync(p) && fs.statSync(p).isFile());

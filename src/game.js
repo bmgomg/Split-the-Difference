@@ -1,0 +1,373 @@
+// The rules, a plain module (no DOM, no Svelte): state S, update(dt), press(), and the events through setHooks.
+//
+// A color is three pigments, three bits: red 100, yellow 010, blue 001. Two colors mix by XOR: the pigments they share
+// cancel out. Seven colors: the rainbow's six and umber (all three).
+//
+// A round: two colors split the button, their mix is the answer, and the five colors other than the two take turns in
+// the button's center, a pass showing each once, in a new order each pass. Pressing while the answer shows wins the
+// round: 3 stars in the first pass, 2 in the second, 1 in the third, none in the fourth. A pass lost loses a star; so
+// does a wrong press, which also ends the pass. Losing the fourth ends the game.
+//
+// The star is lost when the pass ends, not when the answer goes by, so the moment can't give the answer away.
+
+export const RED = 0b100;
+export const YELLOW = 0b010;
+export const BLUE = 0b001;
+export const PIGMENTS = [RED, YELLOW, BLUE];
+
+// the rainbow's order, then umber
+export const COLORS = [4, 6, 2, 3, 1, 5, 7];
+export const COLOR = { 1: '#4d8ef0', 2: '#ffe600', 3: '#7fc24a', 4: '#ff2a1a', 5: '#b54fd0', 6: '#ff8a1a', 7: '#86583a' };
+export const NAME = { 1: 'blue', 2: 'yellow', 3: 'green', 4: 'red', 5: 'purple', 6: 'orange', 7: 'umber' };
+
+export const STARS = 3;
+export const PASS = 5;
+
+// how long each color shows: a few seconds at first, a little less each round, down to MIN_SHOW
+export const START_SHOW = 2.4;
+export const SHOW_DECAY = 0.95;
+export const MIN_SHOW = 0.9;
+export const showFor = (round) => Math.max(MIN_SHOW, START_SHOW * SHOW_DECAY ** (round - 1));
+
+// a round opens with the two halves alone for a moment, to take them in; so does a game resumed
+export const INTRO = 1.1;
+export const RESUME = 0.8;
+// the win shown before the next round
+export const HIT = 1.3;
+// the answer shown before the game over
+export const REVEAL = 1.8;
+// a press this soon after the answer went by still counts, as it was meant for it
+export const GRACE = 0.2;
+
+export const mix = (a, b) => a ^ b;
+
+let random = Math.random;
+export const setRandom = (fn) => (random = fn);
+
+const pick = (list) => list[Math.floor(random() * list.length)];
+
+const shuffle = (list) => {
+	const a = [...list];
+
+	for (let i = a.length - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[a[i], a[j]] = [a[j], a[i]];
+	}
+
+	return a;
+};
+
+export const S = {
+	phase: 'idle',
+	round: 0,
+	a: 0,
+	b: 0,
+	answer: 0,
+	order: [],
+	idx: 0,
+	t: 0,
+	show: START_SHOW,
+	chances: STARS,
+	// the passes begun this round, the first being 1
+	pass: 0,
+	timer: 0,
+	grace: 0,
+	graceStars: 0,
+	// lost the last chance, but within the grace of the answer going by
+	ending: false,
+	// the intro before carrying on the pass a pause stopped, rather than starting one
+	carryOn: false,
+	resumeTo: '',
+	// every color shown, counting from the game's start (the page keys the center's pop by it)
+	shown: 0,
+	results: [],
+	score: 0,
+	// the stars of the last round won
+	won: 0
+};
+
+let hooks = {};
+export const setHooks = (h) => (hooks = h);
+const emit = (name, ...args) => hooks[name]?.(...args);
+
+export const current = () => (S.phase === 'cycle' ? S.order[S.idx] : 0);
+
+// how much of the star at stake is left, 1 to 0, as the pass goes on
+export const stake = () => {
+	if (S.ending || S.phase === 'hit' || S.phase === 'reveal' || S.phase === 'over' || (S.phase === 'intro' && !S.carryOn)) {
+		return S.phase === 'intro' ? 1 : 0;
+	}
+
+	return Math.max(0, 1 - (S.idx + S.t / S.show) / PASS);
+};
+
+export function newGame() {
+	Object.assign(S, { round: 0, results: [], score: 0, won: 0, shown: 0, a: 0, b: 0, answer: 0 });
+	startRound();
+}
+
+function startRound() {
+	const last = [S.a, S.b];
+	const lastAnswer = S.answer;
+	let a, b;
+
+	// not the last round's pair again, nor its answer
+	do {
+		a = pick(COLORS);
+		b = pick(COLORS.filter((c) => c !== a));
+	} while ((last.includes(a) && last.includes(b)) || mix(a, b) === lastAnswer);
+
+	S.round++;
+	Object.assign(S, {
+		a,
+		b,
+		answer: mix(a, b),
+		show: showFor(S.round),
+		chances: STARS,
+		pass: 0,
+		order: [],
+		idx: 0,
+		t: 0,
+		grace: 0,
+		ending: false,
+		carryOn: false,
+		phase: 'intro',
+		timer: INTRO
+	});
+	emit('round', a, b);
+}
+
+// a new pass: the five in a new order, not starting with the color just shown, nor, in a round's first pass, with the
+// answer (the halves need a moment's thought)
+function newPass() {
+	const others = COLORS.filter((c) => c !== S.a && c !== S.b);
+	const lastShown = S.order[S.idx] ?? S.order[S.order.length - 1];
+	let order;
+
+	do {
+		order = shuffle(others);
+	} while (order[0] === lastShown || (S.pass === 0 && order[0] === S.answer));
+
+	S.pass++;
+	S.order = order;
+	S.idx = 0;
+	S.t = 0;
+	showColor();
+}
+
+function showColor() {
+	S.phase = 'cycle';
+	S.shown++;
+	emit('show', S.order[S.idx]);
+}
+
+export function update(dt) {
+	if (S.grace > 0) {
+		S.grace -= dt;
+
+		if (S.grace <= 0 && S.ending) {
+			lose();
+			return;
+		}
+	}
+
+	if (S.phase === 'intro') {
+		S.timer -= dt;
+
+		if (S.timer <= 0) {
+			if (S.carryOn) {
+				S.carryOn = false;
+				S.t = 0;
+				showColor();
+			} else {
+				newPass();
+			}
+		}
+	} else if (S.phase === 'cycle') {
+		S.t += dt;
+
+		while (S.phase === 'cycle' && S.t >= S.show) {
+			S.t -= S.show;
+			endShow();
+		}
+	} else if (S.phase === 'hit') {
+		S.timer -= dt;
+
+		if (S.timer <= 0) {
+			startRound();
+		}
+	} else if (S.phase === 'reveal') {
+		S.timer -= dt;
+
+		if (S.timer <= 0) {
+			S.phase = 'over';
+			emit('over');
+		}
+	}
+}
+
+function endShow() {
+	if (S.order[S.idx] === S.answer) {
+		S.grace = GRACE;
+		S.graceStars = S.chances;
+	}
+
+	if (S.idx + 1 < PASS) {
+		S.idx++;
+		showColor();
+		return;
+	}
+
+	// the pass is over
+	S.chances--;
+
+	if (S.chances < 0) {
+		if (S.grace > 0) {
+			// the answer was the pass's last: a moment yet for a late press, the next color showing meanwhile
+			S.ending = true;
+			S.chances = 0;
+			S.idx = 0;
+			S.order = shuffle(S.order.slice(0, PASS - 1)).concat(S.order[PASS - 1]);
+			showColor();
+		} else {
+			lose();
+		}
+
+		return;
+	}
+
+	emit('lost', S.chances);
+	newPass();
+}
+
+// The one input. Returns what it did: 'hit', 'wrong', or null for nothing.
+export function press() {
+	if (S.phase !== 'cycle') {
+		return null;
+	}
+
+	if (S.grace > 0) {
+		win(S.graceStars);
+		return 'hit';
+	}
+
+	if (current() === S.answer) {
+		win(S.chances);
+		return 'hit';
+	}
+
+	const color = current();
+	S.chances--;
+	emit('wrong', color, S.chances);
+
+	if (S.chances < 0) {
+		S.chances = 0;
+		lose();
+	} else {
+		S.idx = PASS - 1;
+		S.order[S.idx] = color;
+		newPass();
+	}
+
+	return 'wrong';
+}
+
+function win(stars) {
+	S.results.push(stars);
+	S.score += stars;
+	S.won = stars;
+	S.grace = 0;
+	S.ending = false;
+	S.phase = 'hit';
+	S.timer = HIT;
+	emit('hit', stars);
+}
+
+function lose() {
+	S.grace = 0;
+	S.ending = false;
+	S.phase = 'reveal';
+	S.timer = REVEAL;
+	emit('lose');
+}
+
+export const average = () => (S.results.length ? S.score / S.results.length : 0);
+
+// ---------- pausing, saving ----------
+
+export const canPause = () => ['intro', 'cycle', 'hit'].includes(S.phase);
+
+export function pause() {
+	if (!canPause()) {
+		return false;
+	}
+
+	// a late press's moment is let go: the pass's end stands
+	if (S.ending) {
+		lose();
+		return false;
+	}
+
+	S.resumeTo = S.phase;
+	S.grace = 0;
+	S.phase = 'paused';
+	return true;
+}
+
+export function resume() {
+	if (S.phase !== 'paused') {
+		return;
+	}
+
+	if (S.resumeTo === 'hit') {
+		startRound();
+	} else if (S.resumeTo === 'intro') {
+		S.phase = 'intro';
+		S.timer = Math.max(S.timer, RESUME);
+	} else {
+		// the pass carries on where it stopped, the color then showing shown again from its start
+		S.phase = 'intro';
+		S.timer = RESUME;
+		S.carryOn = true;
+	}
+}
+
+const KEPT = [
+	'round',
+	'a',
+	'b',
+	'answer',
+	'order',
+	'idx',
+	't',
+	'show',
+	'chances',
+	'pass',
+	'timer',
+	'carryOn',
+	'resumeTo',
+	'shown',
+	'results',
+	'score',
+	'won'
+];
+
+// a game under way, to save; null for none
+export const snapshot = () => {
+	if (S.phase !== 'paused' && !canPause()) {
+		return null;
+	}
+
+	const snap = Object.fromEntries(KEPT.map((k) => [k, structuredClone(S[k])]));
+
+	if (S.phase !== 'paused') {
+		snap.resumeTo = S.phase;
+	}
+
+	return snap;
+};
+
+// a saved game back, paused
+export const restore = (snap) => {
+	Object.assign(S, structuredClone(snap), { phase: 'paused', grace: 0, ending: false });
+};

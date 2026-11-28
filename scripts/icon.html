@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>One button icon</title>
+		<!-- The app icons, rendered by render-icons.sh: the button, as in the game: a dark bezel, the face split red |
+     blue, and in its center, their mix, purple.
+     Layouts, as #kind-size:
+     #any-N         the button on transparency (favicon, PWA "any")
+     #apple-180     full bleed, for iOS to round
+     #maskable-N    full bleed, the button inside the 80% safe zone
+     #svg           the SVG favicon's source, written into the page for render-icons.sh to save -->
+		<style>
+			body {
+				margin: 0;
+				background: none;
+			}
+
+			svg {
+				display: block;
+			}
+		</style>
+	</head>
+	<body>
+		<script>
+			const [kind, n] = location.hash.slice(1).split('-');
+			const size = +n || 512;
+			// the bezel's radius, in a 100 × 100 box
+			const R = { any: 49, svg: 49, apple: 42, maskable: 38 }[kind] ?? 49;
+			const bleed = kind === 'apple' || kind === 'maskable';
+			const F = R * 0.86;
+			const W = R * 0.46;
+			const I = R * 0.37;
+
+			const svg =
+				`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">` +
+				'<defs>' +
+				'<radialGradient id="bezel" cx="0.5" cy="0.3" r="0.75"><stop offset="0" stop-color="#3a3846"/><stop offset="0.7" stop-color="#1c1b22"/><stop offset="1" stop-color="#0c0b0f"/></radialGradient>' +
+				'<radialGradient id="gloss" cx="0.36" cy="0.18" r="0.62"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+				'<radialGradient id="inner" cx="0.38" cy="0.25" r="0.7"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></radialGradient>' +
+				`<clipPath id="face"><circle cx="50" cy="50" r="${F}"/></clipPath>` +
+				'</defs>' +
+				(bleed ? '<rect width="100" height="100" fill="#141318"/>' : '') +
+				`<circle cx="50" cy="50" r="${R}" fill="url(#bezel)"/>` +
+				`<g clip-path="url(#face)">` +
+				`<rect x="0" y="0" width="50" height="100" fill="#ff2a1a"/><rect x="50" y="0" width="50" height="100" fill="#4d8ef0"/>` +
+				`<circle cx="50" cy="50" r="${W}" fill="#121116"/>` +
+				`<circle cx="50" cy="50" r="${I}" fill="#b54fd0"/><circle cx="50" cy="50" r="${I}" fill="url(#inner)"/>` +
+				`<ellipse cx="${50 - F * 0.16}" cy="${50 - F * 0.5}" rx="${F * 0.74}" ry="${F * 0.44}" fill="url(#gloss)"/>` +
+				'</g>' +
+				`<circle cx="50" cy="50" r="${F}" fill="none" stroke="#000" stroke-opacity="0.55" stroke-width="1"/>` +
+				'</svg>';
+
+			if (kind === 'svg') {
+				const pre = document.createElement('pre');
+				pre.id = 'source';
+				pre.textContent = svg;
+				document.body.appendChild(pre);
+			} else {
+				document.body.innerHTML = svg;
+			}
+		</script>
+	</body>
+</html>

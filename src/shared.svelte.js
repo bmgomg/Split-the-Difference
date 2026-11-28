@@ -1,0 +1,266 @@
+// The store `ss`: the page shown, what the game shows (copied from game.js's S every frame by sync), the stats, the
+// saved game, and what the one button says and does.
+import { APP_STATE } from './const';
+import * as G from './game';
+import { sfx } from './sfx';
+import { sound, startMusic, toggleMusic, toggleSfx } from './sound.svelte';
+
+export const PAGES = ['home', 'launcher', 'game'];
+
+export const ss = $state({
+	page: 'home',
+	scale: 1,
+	// the game as shown
+	g: {},
+	// a game under way, saved, to resume from the launcher
+	saved: false,
+	stats: { games: 0, best: 0 },
+	// the game just over made a best score
+	record: false,
+	// a word below the button: { text, kind, id }
+	feedback: null,
+	// bumped on each event, for the page's one-off animations
+	hitId: 0,
+	wrongId: 0,
+	lostId: 0,
+	roundId: 0
+});
+
+// ---------- the button ----------
+
+// What the one button says, and does, as things stand: a list of labels (each said in turn, for ROTATE_MS), or null
+// when it's the game itself. A label's act names it: a switch's words change (Mute, Unmute), its place doesn't.
+const HOME = { text: 'Home', act: 'home' };
+
+export const labels = () => {
+	if (ss.page === 'home') {
+		return [
+			{ text: 'Next', act: 'next' },
+			{ text: sound.sfx ? 'Mute sounds' : 'Unmute sounds', act: 'sfx' },
+			{ text: sound.music ? 'Mute music' : 'Unmute music', act: 'music' }
+		];
+	}
+
+	if (ss.page === 'launcher') {
+		if (ss.saved) {
+			const g = ss.g;
+			// (Home between the two: a press meant for Resume landing late goes Home, the game still saved, not to a new one)
+			return [{ text: 'Resume', sub: `round ${g.round} · ${g.score} ★`, act: 'resume' }, HOME, { text: 'New game', act: 'new' }];
+		}
+
+		return [{ text: 'Play', act: 'new' }, HOME];
+	}
+
+	const phase = ss.g.phase;
+
+	if (phase === 'paused') {
+		return [{ text: 'Resume', sub: `round ${ss.g.round}`, act: 'resume' }, HOME];
+	}
+
+	if (phase === 'over') {
+		return [{ text: 'Play again', act: 'new' }, HOME];
+	}
+
+	return null;
+};
+
+export function act(what) {
+	if (what === 'next') {
+		goTo('launcher');
+	} else if (what === 'sfx') {
+		toggleSfx();
+	} else if (what === 'music') {
+		toggleMusic();
+	} else if (what === 'new') {
+		G.newGame();
+		ss.record = false;
+		ss.feedback = null;
+		ss.saved = false;
+		sfx.start();
+		startMusic();
+		goTo('game');
+	} else if (what === 'resume') {
+		G.resume();
+		ss.saved = false;
+		sfx.resume();
+		startMusic();
+		goTo('game');
+	} else if (what === 'home') {
+		// a paused game stays saved: Next, then Resume, brings it back
+		if (G.S.phase === 'paused') {
+			ss.saved = true;
+			persistGame();
+		}
+
+		goTo('home');
+	} else if (what === 'press') {
+		G.press();
+	}
+
+	sync();
+}
+
+// ---------- the pages ----------
+
+export let way = 1;
+
+export function goTo(page) {
+	if (page === ss.page) {
+		return;
+	}
+
+	way = PAGES.indexOf(page) > PAGES.indexOf(ss.page) ? 1 : -1;
+	ss.page = page;
+	sfx.slide(500, way);
+}
+
+// ---------- the game ----------
+
+const say = (text, kind = '') => (ss.feedback = { text, kind, id: (ss.feedback?.id ?? 0) + 1 });
+
+const HIT_WORDS = ['Just in time', 'Phew!', 'Nice!', 'Perfect!'];
+
+G.setHooks({
+	round: (a, b) => {
+		ss.roundId++;
+		sfx.round(a, b);
+		persistGame();
+	},
+	show: (color) => sfx.show(color),
+	hit: (stars) => {
+		ss.hitId++;
+		sfx.hit(stars);
+		say(HIT_WORDS[stars], 'hit');
+	},
+	wrong: () => {
+		ss.wrongId++;
+		sfx.wrong();
+		say('Not that one', 'wrong');
+	},
+	lost: () => {
+		ss.lostId++;
+		sfx.lost();
+	},
+	lose: () => {
+		sfx.lose();
+		ss.feedback = null;
+		const { best, games } = ss.stats;
+		ss.record = games > 0 && G.S.score > best;
+		ss.stats = { games: games + 1, best: Math.max(best, G.S.score) };
+		saveStats();
+		clearGame();
+	},
+	over: () => {
+		if (ss.record) {
+			sfx.record();
+		}
+	}
+});
+
+// what the page shows, from the game's state; every frame
+export function sync() {
+	const S = G.S;
+	const intro = S.phase === 'intro' ? 1 - S.timer / (S.carryOn || S.round === 0 ? G.RESUME : G.INTRO) : 0;
+
+	ss.g = {
+		phase: S.phase,
+		round: S.round,
+		a: S.a,
+		b: S.b,
+		answer: S.answer,
+		current: G.current(),
+		chances: S.chances,
+		stake: G.stake(),
+		ending: S.ending,
+		// how far the color showing has gone, 0 to 1 (or the intro)
+		progress: S.phase === 'cycle' ? S.t / S.show : Math.max(0, Math.min(1, intro)),
+		show: S.show,
+		pass: S.pass,
+		shown: S.shown,
+		score: S.score,
+		rounds: S.results.length,
+		average: G.average(),
+		won: S.won
+	};
+}
+
+export function frame(dt) {
+	if (ss.page === 'game') {
+		G.update(dt);
+	}
+
+	sync();
+}
+
+// leaving the window, or hiding the tab, pauses the game; the button then says Resume
+export function pause() {
+	if (ss.page === 'game' && G.pause()) {
+		sfx.pause();
+		ss.feedback = null;
+		persistGame();
+		sync();
+	}
+}
+
+// ---------- saving ----------
+
+const KEY_STATS = `${APP_STATE} • stats`;
+const KEY_GAME = `${APP_STATE} • game`;
+
+const store = {
+	get: (key) => {
+		try {
+			return JSON.parse(localStorage.getItem(key));
+		} catch {
+			return null;
+		}
+	},
+	set: (key, value) => {
+		try {
+			localStorage.setItem(key, JSON.stringify(value));
+		} catch {
+			// private windows and full storage: just not saved
+		}
+	},
+	remove: (key) => {
+		try {
+			localStorage.removeItem(key);
+		} catch {
+			// as above
+		}
+	}
+};
+
+const saveStats = () => store.set(KEY_STATS, ss.stats);
+
+export function persistGame() {
+	const snap = G.snapshot();
+
+	if (snap) {
+		store.set(KEY_GAME, snap);
+	}
+}
+
+const clearGame = () => store.remove(KEY_GAME);
+
+// on the first load: the stats, and a game left under way, paused, for the launcher to offer
+export function load() {
+	ss.stats = { ...ss.stats, ...store.get(KEY_STATS) };
+	const snap = store.get(KEY_GAME);
+
+	if (snap?.round > 0) {
+		try {
+			G.restore(snap);
+			ss.saved = true;
+		} catch {
+			clearGame();
+		}
+	}
+
+	sync();
+
+	if (import.meta.env.DEV) {
+		window.G = G;
+		window.ss = ss;
+	}
+}

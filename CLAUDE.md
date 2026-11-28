@@ -1,0 +1,77 @@
+# One Button (working title: Pigment of Imagination)
+
+_Press when the colors add up._ (title and tagline, placeholders)
+
+An entry for Slapjam #3 (itch.io/jam/slapjam-ai-3, theme One Button; a mobile portrait browser game, 720 × 1280, touch;
+judged on Fun, Visual Appeal and Theme; submissions close Nov 30, 2026, 15:00 UTC, and can't be updated after). A riff on
+The Floor Is Rainbow's colors: one big round button in the middle of the page, always, the only input, ever (Space and
+Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 page that scales to fit, up to 1.6× (itch's
+720 × 1280 frame). `npm run dev` serves it on port 2290; `npm run build:itch` zips it for itch.io.
+
+## Rules
+
+- A color is three pigments, three bits: red 100, yellow 010, blue 001. Two colors mix by XOR: pigments they share cancel
+  out. Seven colors: the rainbow's six and umber (111). Any two different colors mix into a third, different from both.
+- A round: two colors split the button, left and right; their mix is the answer. The five other colors take turns in the
+  center, a pass showing each once, in a new order each pass. The round opens with the halves alone for a moment
+  (`INTRO`), and the answer is never the first color of a round, nor does a pass start with the color just shown.
+- Pressing while the answer shows wins the round: 3 stars in the first pass, 2 in the second, 1 in the third, none in
+  the fourth. Losing the fourth pass ends the game. Score: the stars, all told (the design's "average stars × rounds",
+  which comes to the same); the average is shown at the end.
+- A pass is lost, and its star, when the pass ends, not when the answer goes by, so the moment can't give the answer
+  away; the star at stake drains over the pass. A wrong press costs a star too, and starts a new pass.
+- A press up to `GRACE` (0.2 s) after the answer went by still counts.
+- Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
+- For the first `TRAINING_ROUNDS` (3), the halves show their pigments as dots.
+- Leaving the window or hiding the tab pauses (the button says Resume, then Home); the pass carries on from the color that was
+  showing. The game is saved on each round, on a pause and as the page goes; a reload offers it on the launcher.
+
+## The button
+
+`One Button.svelte`, always in the middle (`BUTTON`, 290 px), above the pages, which push each other round it. It's the
+game itself while a round is on; otherwise it says what a press does, and when there's more than one thing, it says each
+in turn for `ROTATE_MS` (3 s), a rainbow ring round its rim running out, dots under the words for which of them it is;
+a press within `ROTATE_GRACE_MS` of a change means the words before. What it says, by page (`labels()` in
+`shared.svelte.js`):
+
+- Home: Next · Mute sounds · Mute music (each Unmute once pressed, saved; a switch flipped keeps its place in the turn
+  and is said for a whole turn, to flip back).
+- The launcher: Play · Home, or with a saved game, Resume (its round and score under it) · Home · New game (Home
+  between, so a press meant for Resume landing late goes Home, the game still saved, not to a new game).
+- The game: paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
+  Home (the designer's calls).
+
+Its face rolls round once as the pages push, the way they go, and spins its halves in each round; a wrong press shakes
+it and crosses the center; a win swells it, with a ring off the center. The center's color lights the page round it.
+
+## Files
+
+- `src/game.js`: the rules, a plain module (no DOM, no Svelte): `S`, `newGame`, `update(dt)`, `press()`, `pause`,
+  `resume`, `snapshot`, `restore`, the events through `setHooks`. Tested in `src/game.test.js` (`npm test`).
+- `src/shared.svelte.js`: the store `ss`, `sync()` copying what the page shows from `S` every frame, the pages, the
+  button's labels and acts, stats (games, best), saving. In dev, `window.G` and `window.ss`.
+- `src/routes/+page.svelte`: the frame loop, scaling, pausing on leaving; `Home.svelte`, `Launcher.svelte` (the colors
+  with their pigments, three mixes), `Play.svelte` (round, score, best, the stars, a word on each
+  event, the end), `Stars.svelte`, `Swatch.svelte`, `Roller.svelte` and
+  `Roller Digit.svelte` (Floor's rolling digits, for the round, the score and the best), `Splash.svelte` (the studio's mark; nothing to press).
+- `src/sfx.js`: the effects, synthesized with Web Audio. Each color has a note (C major pentatonic, inside the music's D
+  minor), so the center's turns are a tune and a round's halves a chord. `src/sound.svelte.js`: the music (Rankrupt's
+  track, a plain `<audio>`, starting with the first game, or when unmuted on Home) and the two switches.
+- `scripts/icon.html` and `sh scripts/render-icons.sh`: the icons and favicon: the button, red | blue, purple in the
+  center. `scripts/build-itch.js`: the itch.io build.
+- `.claude/skills/run-game`: drives the game in headless Chrome and saves screenshots.
+
+## Look
+
+Dark (`--bg` #141318, ink #ece9e3), the colors the only bright things; Floor's fonts: Unbounded (`UB`, title, the
+button's words, big moments), Quicksand (`QS`, rules, hints), Roboto Condensed (`RC`, labels, numbers). Stars gold
+(`--gold`). The button: a dark bezel, a glossy face, a slow blurred rainbow halo behind it while it's words.
+
+The music, `src/lib/sounds/music.mp3`, is Rankrupt's track (the designer's choice). Its author and license aren't known yet, so no credit is shown; if one is
+needed, the launcher's foot is the place, in plain words (nothing but the button can be pressed). The effects' notes were tuned for Floor's track, around D minor, and haven't been checked against this one.
+
+## Not settled
+
+- The title and tagline.
+- The music's author and license.
+- No license file or NOTICE yet; the fonts are OFL.

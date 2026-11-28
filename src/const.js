@@ -1,0 +1,24 @@
+export const APP_STATE = 'BMG • One Button';
+export const DX = 450;
+export const DY = 800;
+
+// working title and tagline, both placeholders
+export const TITLE = ['Pigment of', 'Imagination'];
+export const TAGLINE = 'Press when the colors add up.';
+
+// The one button, always in the middle of the page, this wide; above and below it, the pages push each other.
+export const BUTTON = 290;
+export const BUTTON_TOP = (DY - BUTTON) / 2;
+
+// the splash slides off as the page comes in, in this long; the pages push each other in PAGE_SLIDE_MS
+export const SPLASH_MS = 2000;
+export const SPLASH_SLIDE_MS = 700;
+export const PAGE_SLIDE_MS = 500;
+
+// a button with more than one thing to say says each for this long, a ring round its rim running out meanwhile
+export const ROTATE_MS = 3000;
+// a press this soon after the button changed its words still means the words before
+export const ROTATE_GRACE_MS = 220;
+
+// the pigments' dots on the halves for the first rounds, to learn by
+export const TRAINING_ROUNDS = 3;

@@ -42,6 +42,13 @@
 			src: url('$lib/fonts/Roboto Condensed.ttf');
 		}
 
+		/* (a real Medium, for what must stand out: the regular file has no other weight, and a synthesized bold smears) */
+		@font-face {
+			font-family: RC;
+			font-weight: 500 900;
+			src: url('$lib/fonts/Roboto Condensed Medium.ttf');
+		}
+
 		/* the title, the button's words, the big moments */
 		@font-face {
 			font-family: UB;

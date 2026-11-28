@@ -85,7 +85,8 @@ itch/render.sh` renders the stills; `node itch/cover-gif.mjs [layout]` the GIFs 
 ## Look
 
 Dark (`--bg` #141318, ink #ece9e3), the colors the only bright things; Floor's fonts: Unbounded (`UB`, title, the
-button's words, big moments), Quicksand (`QS`, rules, hints), Roboto Condensed (`RC`, labels, numbers). Stars gold
+button's words, big moments), Quicksand (`QS`, rules, hints), Roboto Condensed (`RC`, labels, numbers; its Medium, `Roboto Condensed Medium.ttf`, only for the launcher's "shared pigments
+cancel out", bright, to stand out: the rule that matters most, the designer's call). Stars gold
 (`--gold`). The button: a dark bezel, a glossy face, a slow blurred rainbow halo behind it while it's words.
 
 The music, `src/lib/sounds/music.mp3`, is Rankrupt's track (the designer's choice). Its author and license aren't known yet, so no credit is shown; if one is

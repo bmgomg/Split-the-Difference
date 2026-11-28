@@ -10,7 +10,8 @@
 	const B = 1;
 	const MIXES = [
 		{ sum: [R, Y], text: 'pigments add up' },
-		{ sum: [R | Y, Y], text: 'shared pigments cancel out' },
+		// the rule that matters most, and surprises most: it stands out (the designer's call)
+		{ sum: [R | Y, Y], text: 'shared pigments cancel out', key: true },
 		{ sum: [R | Y | B, B], text: 'umber has all three' }
 	];
 </script>
@@ -39,7 +40,7 @@
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	<div class="heading">Mixing</div>
 	<div class="mixes">
-		{#each MIXES as { sum, text } (text)}
+		{#each MIXES as { sum, text, key } (text)}
 			<div class="sum">
 				<Swatch color={sum[0]} size={22} />
 				{@render plus()}
@@ -47,7 +48,7 @@
 				{@render arrow()}
 				<Swatch color={sum[0] ^ sum[1]} size={22} />
 			</div>
-			<div class="caption">{text}</div>
+			<div class="caption" class:key>{text}</div>
 		{/each}
 	</div>
 </div>
@@ -145,5 +146,10 @@
 		font-family: RC;
 		font-size: 17px;
 		color: var(--dim);
+	}
+
+	.caption.key {
+		font-weight: 500;
+		color: var(--ink);
 	}
 </style>

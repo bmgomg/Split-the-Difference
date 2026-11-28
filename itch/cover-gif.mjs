@@ -30,7 +30,7 @@ const GIFS = [
 	{ layout: 'wide', width: 840, height: 360, file: 'wide-cover.gif', colors: 96, step: 0.08 }
 ].filter(({ layout }) => !process.argv[2] || process.argv[2] === layout);
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'one-button-gif-'));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'pigment-gif-'));
 const chrome = spawn(CHROME, [
 	'--headless=new',
 	'--disable-gpu',

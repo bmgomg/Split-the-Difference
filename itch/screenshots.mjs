@@ -19,12 +19,12 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), 'screenshots');
 const URL = process.env.APP ?? 'http://localhost:2290/';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = 9336;
-const KEY = 'BMG • One Button';
+const KEY = 'BMG • Pigment of Imagination';
 
 mkdirSync(OUT, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const profile = mkdtempSync(join(tmpdir(), 'one-button-shots-'));
+const profile = mkdtempSync(join(tmpdir(), 'pigment-shots-'));
 const chrome = spawn(CHROME, [
 	'--headless=new',
 	`--remote-debugging-port=${PORT}`,

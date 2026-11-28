@@ -1,6 +1,6 @@
-# One Button (working title: Pigment of Imagination)
+# Pigment of Imagination
 
-_Press when the colors add up._ (title and tagline, placeholders)
+_Press when the colors add up._ (the tagline a placeholder)
 
 An entry for Slapjam #3 (itch.io/jam/slapjam-ai-3, theme One Button; a mobile portrait browser game, 720 × 1280, touch;
 judged on Fun, Visual Appeal and Theme; submissions close Nov 30, 2026, 15:00 UTC, and can't be updated after). A riff on
@@ -95,5 +95,5 @@ The music, `src/lib/sounds/music.mp3`, is "Evening Dogs" by SuloSounds, very lik
 
 ## Not settled
 
-- The title and tagline.
+- The tagline.
 - No license file or NOTICE yet; the fonts are OFL.

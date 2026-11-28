@@ -1,8 +1,8 @@
-export const APP_STATE = 'BMG • One Button';
+export const APP_STATE = 'BMG • Pigment of Imagination';
 export const DX = 450;
 export const DY = 800;
 
-// working title and tagline, both placeholders
+// the title, and the tagline (a placeholder)
 export const TITLE = ['Pigment of', 'Imagination'];
 export const TAGLINE = 'Press when the colors add up.';
 

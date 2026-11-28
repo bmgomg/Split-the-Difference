@@ -1,5 +1,5 @@
 // The music and the two switches, Home's button's Mute / Unmute sounds and music, saved. The music is one looped track
-// in a plain <audio> element (Rankrupt's), after The Floor Is Rainbow's player: it streams, it first starts with the first game (a press, as
+// in a plain <audio> element ("Evening Dogs" by SuloSounds, CC0), after The Floor Is Rainbow's player: it streams, it first starts with the first game (a press, as
 // browsers require), it really pauses while off or out of view, and fades in from silence each time it starts.
 import track from '$lib/sounds/music.mp3';
 import { APP_STATE } from './const';

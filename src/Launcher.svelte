@@ -3,7 +3,7 @@
 	import { COLORS, NAME } from './game';
 	import Swatch from './Swatch.svelte';
 
-	// The launcher, between Home and the game: the colors and their pigments above the button, how they mix below it. The button says Play, or, with a game left under way, Resume and New game in turn.
+	// The launcher, between Home and the game: the colors and their pigments above the button, how they mix below it, the music's credit at the foot. The button says Play, or, with a game left under way, Resume and New game in turn.
 
 	const R = 4;
 	const Y = 2;
@@ -51,6 +51,9 @@
 			<div class="caption" class:key>{text}</div>
 		{/each}
 	</div>
+
+	<!-- the music's author asks for credit (CC0, so not required); plain words, as the button is the only thing to press -->
+	<div class="credit">Music by SuloSounds</div>
 </div>
 
 <style>
@@ -151,5 +154,14 @@
 	.caption.key {
 		font-weight: 500;
 		color: var(--ink);
+	}
+
+	.credit {
+		position: absolute;
+		bottom: 10px;
+		font-family: RC;
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		color: #ece9e366;
 	}
 </style>

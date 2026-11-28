@@ -62,7 +62,7 @@ it and crosses the center; a win swells it, with a ring off the center. The cent
 - `src/shared.svelte.js`: the store `ss`, `sync()` copying what the page shows from `S` every frame, the pages, the
   button's labels and acts, stats (games, best), saving. In dev, `window.G` and `window.ss`.
 - `src/routes/+page.svelte`: the frame loop, scaling, pausing on leaving; `Home.svelte`, `Launcher.svelte` (the colors
-  with their pigments, three mixes), `Play.svelte` (round, score, best, the stars, a word on each
+  with their pigments, three mixes, the music's credit), `Play.svelte` (round, score, best, the stars, a word on each
   event, the end), `Stars.svelte`, `Swatch.svelte`, `Roller.svelte` and
   `Roller Digit.svelte` (Floor's rolling digits, for the round, the score and the best), `Splash.svelte` (the studio's mark; nothing to press).
 - `src/sfx.js`: the effects, synthesized with Web Audio. Each color has a note (C major pentatonic, inside the music's D
@@ -89,11 +89,11 @@ button's words, big moments), Quicksand (`QS`, rules, hints), Roboto Condensed (
 cancel out", bright, to stand out: the rule that matters most, the designer's call). Stars gold
 (`--gold`). The button: a dark bezel, a glossy face, a slow blurred rainbow halo behind it while it's words.
 
-The music, `src/lib/sounds/music.mp3`, is Rankrupt's track (the designer's choice). Its author and license aren't known yet, so no credit is shown; if one is
-needed, the launcher's foot is the place, in plain words (nothing but the button can be pressed). The effects' notes were tuned for Floor's track, around D minor, and haven't been checked against this one.
+The music, `src/lib/sounds/music.mp3`, is "Evening Dogs" by SuloSounds, very likely from their free "100 songs" pack
+(sulosounds.itch.io/100-songs, CC0: no credit required, but asked for kindly), so credited at the foot of the launcher,
+"Music by SuloSounds", in plain words (nothing but the button can be pressed). The effects' notes were tuned for Floor's track, around D minor, and haven't been checked against this one.
 
 ## Not settled
 
 - The title and tagline.
-- The music's author and license.
 - No license file or NOTICE yet; the fonts are OFL.

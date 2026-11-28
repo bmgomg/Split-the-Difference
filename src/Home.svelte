@@ -23,7 +23,6 @@
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	<p>Two colors split the button. In its center, the five others take turns.</p>
 	<p>Press when the center shows <b>the mix of the two halves</b>.</p>
-	<p class="one">One button. That’s all there is.</p>
 </div>
 
 <style>
@@ -88,10 +87,12 @@
 	}
 
 	.tagline {
-		margin: 16px 0 0;
-		font-size: 17px;
-		font-style: italic;
-		color: var(--dim);
+		margin: 18px 0 0;
+		font-family: RC;
+		font-size: 15px;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: #ece9e3b0;
 	}
 
 	.bottom {
@@ -110,14 +111,5 @@
 
 	b {
 		color: var(--ink);
-	}
-
-	.one {
-		margin-top: 8px !important;
-		font-family: RC;
-		font-size: 13px;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: #ece9e370;
 	}
 </style>

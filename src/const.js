@@ -2,9 +2,9 @@ export const APP_STATE = 'BMG • Pigment of Imagination';
 export const DX = 450;
 export const DY = 800;
 
-// the title, and the tagline (a placeholder)
+// the title, and the tagline: the theme, said outright (the designer's call)
 export const TITLE = ['Pigment of', 'Imagination'];
-export const TAGLINE = 'Press when the colors add up.';
+export const TAGLINE = 'One button. That’s all there is.';
 
 // The one button, always in the middle of the page, this wide; above and below it, the pages push each other.
 export const BUTTON = 290;

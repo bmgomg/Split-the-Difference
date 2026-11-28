@@ -69,8 +69,10 @@ body {
 }
 
 .tagline {
-	font-style: italic;
-	color: var(--dim);
+	font-family: RC;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: #ece9e3b0;
 	white-space: nowrap;
 }
 

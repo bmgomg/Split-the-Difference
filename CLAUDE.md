@@ -26,6 +26,12 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 - A press up to `GRACE` (0.2 s) after the answer went by still counts.
 - Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
 - For the first `TRAINING_ROUNDS` (3), the halves show their pigments as dots.
+- Hidden halves (`MEMORY_FROM`, round 6; 0 turns it off): from then on, the halves fade to gray once the colors take
+  turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
+  open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the halves" (the designer's call, to try).
+- A perfect streak (`STREAK_FROM`, 3; 0 turns it off): 3-star rounds in a row; from the third on, each earns a bonus
+  star ("Perfect ×3 +1★"), and the line below the button shows the streak from 2 on. The average at the end counts the
+  rounds' own stars only.
 - Leaving the window or hiding the tab pauses (the button says Resume, then Home); the pass carries on from the color that was
   showing. The game is saved on each round, on a pause and as the page goes; a reload offers it on the launcher.
 
@@ -42,7 +48,8 @@ a press within `ROTATE_GRACE_MS` of a change means the words before. What it say
   and is said for a whole turn, to flip back).
 - The launcher: Play · Home, or with a saved game, Resume (its round and score under it) · Home · New game (Home
   between, so a press meant for Resume landing late goes Home, the game still saved, not to a new game).
-- The game: ready, Start · Home; paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
+- The game: ready, Start · Home · Reset stats (only once there are stats, last, a 2 s aside, and asking first: a press
+  turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
   Home (the designer's calls).
 
 Its face rolls round once as the pages push, the way they go, and spins its halves in each round; a wrong press shakes

@@ -178,6 +178,21 @@ try {
 	await pressWhen('resume');
 	await sleep(400);
 
+	// a perfect streak's bonus, then the halves hiding: round MEMORY_FROM - 1, two perfect rounds behind
+	await evaluate(`G.S.round = G.MEMORY_FROM - 1; G.S.streak = 2; G.S.chances = 3; G.S.pass = 1`);
+	await waitFor(() => evaluate(`G.S.phase === 'cycle' && G.current() === G.S.answer && G.S.t > 0.3`), 40000);
+	await press();
+	await sleep(300);
+	await shot('6c-streak.png');
+	console.log('streak', JSON.stringify({ ...(await state()), streak: await evaluate('G.S.streak'), bonus: await evaluate('G.S.bonus') }));
+	await waitFor(() => evaluate(`G.S.phase === 'intro'`));
+	await sleep(500);
+	await shot('6d-memory-intro.png');
+	await waitFor(() => evaluate(`G.S.phase === 'cycle'`));
+	await sleep(900);
+	await shot('6e-memory-hidden.png');
+	console.log('memory', JSON.stringify({ ...(await state()), hidden: await evaluate('G.hidden()') }));
+
 	// the last chance, then the loss
 	await evaluate('G.S.chances = 0');
 	await sleep(300);
@@ -206,6 +221,15 @@ try {
 	await tap();
 	await sleep(900);
 	await shot('10b-phone-ready.png');
+	// Reset stats (there are some, from the desktop's game): it asks first, then a second press resets them
+	console.log('stats before', JSON.stringify(await evaluate('JSON.stringify(ss.stats)')));
+	await pressWhen('reset');
+	await sleep(400);
+	await shot('10c-phone-sure.png');
+	await pressWhen('sure');
+	await sleep(600);
+	await shot('10d-phone-reset.png');
+	console.log('stats after', JSON.stringify({ stats: await evaluate('JSON.stringify(ss.stats)'), label: await label() }));
 	await waitFor(async () => (await label())?.startsWith('Start'));
 	await sleep(250);
 	await tap();

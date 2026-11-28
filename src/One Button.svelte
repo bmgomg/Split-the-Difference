@@ -38,6 +38,7 @@
 	$effect(() => {
 		void listKey;
 		idx = 0;
+		ss.confirmReset = false;
 		dwell = dwellOf(untrack(() => list)?.[0]);
 		since = performance.now();
 		changedAt = 0;
@@ -52,6 +53,8 @@
 				since = t - Math.min(t - since - dwell, 100);
 				idx = (idx + 1) % list.length;
 				dwell = dwellOf(list[idx]);
+				// Sure? unanswered: the question is let go
+				ss.confirmReset = false;
 				changedAt = t;
 				sfx.flip();
 			}
@@ -88,7 +91,7 @@
 			const meant = list[meantIdx];
 
 			// a switch flipped stays up, its new words for a whole turn, to be flipped back
-			if (meant.act === 'sfx' || meant.act === 'music') {
+			if (meant.act === 'sfx' || meant.act === 'music' || meant.act === 'reset') {
 				idx = meantIdx;
 				since = performance.now();
 				dwell = ROTATE_MS;
@@ -298,8 +301,22 @@
 				<g bind:this={spinner} class="spinner">
 					<!-- the game: the two halves -->
 					<g class="layer" style="opacity: {game ? 1 : 0}">
-						<rect class="half" x={-R_FACE} y={-R_FACE} width={R_FACE} height={R_FACE * 2} style="fill: {COLOR[g.a] ?? '#222'}" />
-						<rect class="half" x="0" y={-R_FACE} width={R_FACE} height={R_FACE * 2} style="fill: {COLOR[g.b] ?? '#222'}" />
+						<rect
+							class="half"
+							x={-R_FACE}
+							y={-R_FACE}
+							width={R_FACE}
+							height={R_FACE * 2}
+							style="fill: {g.hidden ? '#35333d' : (COLOR[g.a] ?? '#222')}"
+						/>
+						<rect
+							class="half"
+							x="0"
+							y={-R_FACE}
+							width={R_FACE}
+							height={R_FACE * 2}
+							style="fill: {g.hidden ? '#2d2b34' : (COLOR[g.b] ?? '#222')}"
+						/>
 						<line x1="0" y1={-R_FACE} x2="0" y2={R_FACE} stroke="#0000004d" stroke-width="1.5" />
 						<g class="layer" style="opacity: {training ? 1 : 0}">
 							{@render dots(g.a, -66)}

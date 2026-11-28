@@ -1,6 +1,6 @@
 // The store `ss`: the page shown, what the game shows (copied from game.js's S every frame by sync), the stats, the
 // saved game, and what the one button says and does.
-import { APP_STATE, ASIDE_MS } from './const';
+import { APP_STATE, ASIDE_MS, ROTATE_MS } from './const';
 import * as G from './game';
 import { sfx } from './sfx';
 import { sound, startMusic, toggleMusic, toggleSfx } from './sound.svelte';
@@ -17,6 +17,8 @@ export const ss = $state({
 	stats: { games: 0, best: 0 },
 	// the game just over made a best score
 	record: false,
+	// Reset stats pressed once: the button asks, Sure?, and a second press resets them
+	confirmReset: false,
 	// a word below the button: { text, kind, id }
 	feedback: null,
 	// bumped on each event, for the page's one-off animations
@@ -53,8 +55,13 @@ export const labels = () => {
 
 	const phase = ss.g.phase;
 
+	// Reset stats only here, once there are stats, last, after Home, and asking first: a press meant for Start, landing
+	// late, goes Home, and a press on it only asks
 	if (phase === 'ready') {
-		return [{ text: 'Start', act: 'start' }, HOME];
+		const reset = ss.confirmReset
+			? { text: 'Sure?', sub: 'press again to reset', act: 'reset', ms: ROTATE_MS }
+			: { text: 'Reset stats', act: 'reset', ms: ASIDE_MS };
+		return [{ text: 'Start', act: 'start' }, HOME, ...(ss.stats.games ? [reset] : [])];
 	}
 
 	if (phase === 'paused') {
@@ -81,6 +88,17 @@ export function act(what) {
 		ss.feedback = null;
 		ss.saved = false;
 		goTo('game');
+	} else if (what === 'reset') {
+		if (ss.confirmReset) {
+			ss.stats = { games: 0, best: 0 };
+			saveStats();
+			// (the Best rolling down to 0 says so)
+			sfx.reset();
+			ss.confirmReset = false;
+		} else {
+			sfx.question();
+			ss.confirmReset = true;
+		}
 	} else if (what === 'start') {
 		G.start();
 		sfx.start();
@@ -130,13 +148,18 @@ G.setHooks({
 	round: (a, b) => {
 		ss.roundId++;
 		sfx.round(a, b);
+
+		if (G.MEMORY_FROM > 0 && G.S.round === G.MEMORY_FROM) {
+			say('Remember the halves');
+		}
+
 		persistGame();
 	},
 	show: (color) => sfx.show(color),
-	hit: (stars) => {
+	hit: (stars, bonus, streak) => {
 		ss.hitId++;
-		sfx.hit(stars);
-		say(HIT_WORDS[stars], 'hit');
+		sfx.hit(stars, bonus);
+		say(bonus ? `Perfect ×${streak}  +${bonus}★` : HIT_WORDS[stars], 'hit');
 	},
 	wrong: () => {
 		ss.wrongId++;
@@ -166,7 +189,7 @@ G.setHooks({
 // what the page shows, from the game's state; every frame
 export function sync() {
 	const S = G.S;
-	const intro = S.phase === 'intro' ? 1 - S.timer / (S.carryOn || S.round === 0 ? G.RESUME : G.INTRO) : 0;
+	const intro = S.phase === 'intro' ? 1 - S.timer / S.introLen : 0;
 
 	ss.g = {
 		phase: S.phase,
@@ -186,7 +209,10 @@ export function sync() {
 		score: S.score,
 		rounds: S.results.length,
 		average: G.average(),
-		won: S.won
+		won: S.won,
+		streak: S.streak,
+		hidden: G.hidden(),
+		memory: G.memoryRound(S.round)
 	};
 }
 

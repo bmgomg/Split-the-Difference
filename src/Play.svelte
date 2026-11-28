@@ -1,6 +1,6 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY, TRAINING_ROUNDS } from './const';
-	import { COLOR, NAME } from './game';
+	import { COLOR, NAME, STREAK_FROM } from './game';
 	import { ss } from './shared.svelte';
 	import Roller from './Roller.svelte';
 	import Stars from './Stars.svelte';
@@ -63,10 +63,9 @@
 		<div class="end" in:rise>
 			<p class="rules">
 				<span class="nw">
-					First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>, fourth
-					none.
+					First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>,
 				</span>
-				<span class="nw">A wrong press costs a star.</span>
+				<span class="nw">fourth none. A wrong press costs a star.</span>
 				<span class="nw">Miss the fourth time, and it’s over.</span>
 			</p>
 		</div>
@@ -87,6 +86,8 @@
 		<div class="hint">
 			{#if g.round <= TRAINING_ROUNDS}
 				Press when the center is the mix of the halves
+			{:else if g.streak >= 2 && STREAK_FROM > 0}
+				Perfect streak <span class="gold">×{g.streak}</span>
 			{:else}
 				{g.show?.toFixed(1)} s a color
 			{/if}
@@ -226,7 +227,7 @@
 		letter-spacing: -0.05em;
 	}
 
-	/* a sentence a line */
+	/* a line each, as written */
 	.nw {
 		display: block;
 		white-space: nowrap;

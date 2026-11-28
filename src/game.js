@@ -31,6 +31,16 @@ export const showFor = (round) => Math.max(MIN_SHOW, START_SHOW * SHOW_DECAY ** 
 
 // a round opens with the two halves alone for a moment, to take them in; so does a game resumed
 export const INTRO = 1.1;
+
+// From this round on, the halves hide (fade to gray) once the colors start taking turns, to be remembered; they show
+// again on a win and at the reveal, and while a resumed game counts in. Its rounds open longer, to take them in.
+// 0 turns it off.
+export const MEMORY_FROM = 6;
+export const MEMORY_INTRO = 1.6;
+export const memoryRound = (round) => MEMORY_FROM > 0 && round >= MEMORY_FROM;
+
+// A perfect streak: 3-star rounds in a row. From the STREAK_FROMth on, each earns a bonus star. 0 turns it off.
+export const STREAK_FROM = 3;
 export const RESUME = 0.8;
 // the win shown before the next round
 export const HIT = 1.3;
@@ -83,7 +93,12 @@ export const S = {
 	results: [],
 	score: 0,
 	// the stars of the last round won
-	won: 0
+	won: 0,
+	// perfect rounds in a row, and the bonus the last win earned
+	streak: 0,
+	bonus: 0,
+	// the intro's length, for the ring that counts it
+	introLen: INTRO
 };
 
 let hooks = {};
@@ -117,6 +132,8 @@ export function newGame() {
 		idx: 0,
 		t: 0,
 		order: [],
+		streak: 0,
+		bonus: 0,
 		phase: 'ready'
 	});
 }
@@ -153,8 +170,9 @@ function startRound() {
 		ending: false,
 		carryOn: false,
 		phase: 'intro',
-		timer: INTRO
+		timer: memoryRound(S.round) ? MEMORY_INTRO : INTRO
 	});
+	S.introLen = S.timer;
 	emit('round', a, b);
 }
 
@@ -294,17 +312,20 @@ export function press() {
 }
 
 function win(stars) {
+	S.streak = stars === STARS ? S.streak + 1 : 0;
+	S.bonus = STREAK_FROM > 0 && S.streak >= STREAK_FROM ? 1 : 0;
 	S.results.push(stars);
-	S.score += stars;
+	S.score += stars + S.bonus;
 	S.won = stars;
 	S.grace = 0;
 	S.ending = false;
 	S.phase = 'hit';
 	S.timer = HIT;
-	emit('hit', stars);
+	emit('hit', stars, S.bonus, S.streak);
 }
 
 function lose() {
+	S.streak = 0;
 	S.grace = 0;
 	S.ending = false;
 	S.phase = 'reveal';
@@ -312,7 +333,11 @@ function lose() {
 	emit('lose');
 }
 
-export const average = () => (S.results.length ? S.score / S.results.length : 0);
+// the stars a round, the rounds' own (bonuses left out)
+export const average = () => (S.results.length ? S.results.reduce((sum, s) => sum + s, 0) / S.results.length : 0);
+
+// the halves hidden, to be remembered
+export const hidden = () => memoryRound(S.round) && S.phase === 'cycle';
 
 // ---------- pausing, saving ----------
 
@@ -345,10 +370,12 @@ export function resume() {
 	} else if (S.resumeTo === 'intro') {
 		S.phase = 'intro';
 		S.timer = Math.max(S.timer, RESUME);
+		S.introLen = Math.max(S.introLen, S.timer);
 	} else {
 		// the pass carries on where it stopped, the color then showing shown again from its start
 		S.phase = 'intro';
 		S.timer = RESUME;
+		S.introLen = RESUME;
 		S.carryOn = true;
 	}
 }
@@ -370,7 +397,10 @@ const KEPT = [
 	'shown',
 	'results',
 	'score',
-	'won'
+	'won',
+	'streak',
+	'bonus',
+	'introLen'
 ];
 
 // a game under way, to save; null for none

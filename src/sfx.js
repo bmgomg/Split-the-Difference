@@ -119,6 +119,12 @@ export const voices = {
 	},
 	// the button changing its words
 	flip: ({ tone }) => tone({ f: G6, type: 'triangle', dur: 0.05, vol: 0.012 }),
+	// a question asked (Sure?), and the stats wiped
+	question: ({ tone }) => tone({ f: G5, slide: A5 / G5, type: 'sine', dur: 0.16, vol: 0.04 }),
+	reset: ({ noise, tone }) => {
+		noise({ f: 2000, to: 300, dur: 0.35, vol: 0.05 });
+		tone({ f: G4, slide: 0.5, type: 'triangle', dur: 0.3, vol: 0.04, at: 0.05 });
+	},
 	// a page pushed in: dir 1 on, -1 back
 	slide: ({ noise }, ms = 500, dir = 1) =>
 		noise({ f: dir > 0 ? 500 : 900, to: dir > 0 ? 1600 : 400, dur: ms / 1000, vol: 0.045, pan: dir * 0.6, panTo: -dir * 0.6 }),
@@ -133,9 +139,13 @@ export const voices = {
 	// the center's next color, its note
 	show: ({ tone }, color) => bell(tone, NOTE[color], { vol: 0.035, dur: 0.5 }),
 	// a win: a run up, a note for each star, then a sparkle
-	hit: ({ tone, noise }, stars) => {
+	// (a streak's bonus: a high C on top)
+	hit: ({ tone, noise }, stars, bonus = 0) => {
 		const run = [C5, E5, G5, C6].slice(0, stars + 1);
 		run.forEach((f, i) => bell(tone, f, { vol: 0.06, dur: 0.5, at: i * 0.08 }));
+		if (bonus) {
+			bell(tone, C7 / 2, { vol: 0.05, dur: 0.8, at: 0.36 });
+		}
 		if (stars === 3) {
 			[E6, G6, C7].forEach((f, i) => tone({ f, type: 'triangle', dur: 0.25, vol: 0.015, at: 0.3 + i * 0.05 }));
 			noise({ f: 6000, to: 9000, q: 3, dur: 0.5, vol: 0.02, at: 0.3 });

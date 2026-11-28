@@ -142,6 +142,50 @@ describe('a round', () => {
 	});
 });
 
+// wins rounds on to the start of round n: perfectly, or with `stars` stars
+const winTo = (n, stars = 3) => {
+	while (S.round < n) {
+		until(() => G.current() === S.answer && S.pass === 4 - stars && S.grace <= 0);
+		G.press();
+		until(() => S.phase === 'intro');
+	}
+};
+
+describe('hidden halves', () => {
+	it('hide from MEMORY_FROM on, once the colors take turns, after a longer look', () => {
+		winTo(G.MEMORY_FROM - 1);
+		until(() => S.phase === 'cycle');
+		expect(G.hidden()).toBe(false);
+		winTo(G.MEMORY_FROM);
+		expect(S.phase).toBe('intro');
+		expect(S.timer).toBe(G.MEMORY_INTRO);
+		expect(G.hidden()).toBe(false);
+		until(() => S.phase === 'cycle');
+		expect(G.hidden()).toBe(true);
+		until(() => G.current() === S.answer);
+		G.press();
+		expect(G.hidden()).toBe(false);
+	});
+});
+
+describe('a perfect streak', () => {
+	it('earns a bonus star a round from its STREAK_FROMth round on', () => {
+		winTo(G.STREAK_FROM);
+		expect(S.score).toBe(3 * (G.STREAK_FROM - 1));
+		winTo(G.STREAK_FROM + 1);
+		expect(S.streak).toBe(G.STREAK_FROM);
+		expect(S.score).toBe(3 * G.STREAK_FROM + 1);
+		expect(G.average()).toBe(3);
+	});
+
+	it('is broken by a round won with less than 3 stars', () => {
+		winTo(G.STREAK_FROM + 1);
+		winTo(G.STREAK_FROM + 2, 2);
+		expect(S.streak).toBe(0);
+		expect(S.bonus).toBe(0);
+	});
+});
+
 describe('pausing and saving', () => {
 	it('carries the pass on where it stopped', () => {
 		until(() => S.phase === 'cycle' && S.idx === 2);

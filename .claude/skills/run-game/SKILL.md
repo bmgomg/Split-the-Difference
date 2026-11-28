@@ -5,11 +5,11 @@ description: Launch Pigment of Imagination and drive it in headless Chrome (spla
 
 # Run the game
 
-1. See whether a dev server is already up (a second fails with "Port 2290 is already in use"); the first load after a
+1. See whether a dev server is already up (a second fails with "Port 2291 is already in use"); the first load after a
    start compiles for a while:
 
    ```sh
-   curl -s -o /dev/null -m 60 -w '%{http_code}\n' http://localhost:2290/
+   curl -s -o /dev/null -m 60 -w '%{http_code}\n' http://localhost:2291/
    ```
 
    If that doesn't print 200, start one in the background: `npm run dev`.

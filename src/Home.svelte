@@ -96,8 +96,7 @@
 	}
 
 	.bottom {
-		padding: 24px 34px 0;
-		align-content: start;
+		padding: 0 34px;
 		gap: 9px;
 		font-size: 16px;
 		line-height: 1.4;

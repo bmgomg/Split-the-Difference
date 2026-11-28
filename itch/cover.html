@@ -5,8 +5,9 @@
 		<title>Pigment of Imagination cover</title>
 		<!-- The itch.io art, rendered by render.sh (stills) and cover-gif.mjs (the GIFs). Layouts:
 		     #cover     630 × 500, the cover image: the title over the button
-		     #embed     640 × 360, the Embed BG, shown behind itch's Run game button (the game runs full screen), which
-		                sits in the middle: the title on its left, the button on its right
+		     #embed     640 × 360, the Embed BG, behind itch's Run game button (the game runs full screen), which sits in
+		                the middle: the title on its left (the tagline on two lines, to keep clear of it), the button on
+		                its right. Itch draws it at its own size, centered and cropped, never scaled: a bigger one is cut off
 		     #social    1200 × 630, the social media image: the title on the left, the button on the right
 		     #wide      840 × 360, the wide cover: the same, smaller
 		     #<layout>-preview adds a stand-in Run game button, to check the layout; #<layout>@<secs> shows that moment.
@@ -63,14 +64,14 @@
 				left: 50%;
 				top: 50%;
 				translate: -50% -50%;
-				width: 145px;
-				height: 49px;
+				width: calc(145px * var(--k, 1));
+				height: calc(49px * var(--k, 1));
 				display: grid;
 				place-content: center;
 				border-radius: 3px;
 				background: #ff2449;
 				color: white;
-				font: bold 19px sans-serif;
+				font: bold calc(19px * var(--k, 1)) sans-serif;
 			}
 		</style>
 	</head>
@@ -109,8 +110,8 @@
 				embed: {
 					W: 640,
 					H: 360,
-					head: { x: 140, top: 112, title: 28, pips: 7, tagline: 10 },
-					button: { x: 522, y: 180, size: 228 },
+					head: { x: 117, top: 124, title: 27, pips: 7, tagline: 11, lines: 2 },
+					button: { x: 523, y: 180, size: 213 },
 					stars: { size: 0 },
 					word: { size: 0 }
 				},
@@ -141,7 +142,7 @@
 			document.body.style.height = L.H + 'px';
 
 			// the title block
-			const { x, top, title, pips, tagline } = L.head;
+			const { x, top, title, pips, tagline, lines } = L.head;
 			Object.assign($('.head').style, { left: x + 'px', top: top + 'px' });
 			$('.title').style.fontSize = title + 'px';
 			$('.small').textContent = TITLE[0];
@@ -156,7 +157,10 @@
 				.join('');
 
 			if (tagline) {
-				$('.tagline').textContent = TAGLINE;
+				$('.tagline').textContent = lines === 2 ? TAGLINE.replace('. ', '.\n') : TAGLINE;
+				$('.tagline').style.whiteSpace = 'pre';
+				$('.tagline').style.textAlign = 'center';
+				$('.tagline').style.lineHeight = 1.6;
 				$('.tagline').style.fontSize = tagline + 'px';
 				$('.tagline').style.marginTop = tagline * 0.7 + 'px';
 			} else {
@@ -195,7 +199,8 @@
 			}
 
 			if (name.endsWith('-preview')) {
-				document.body.insertAdjacentHTML('beforeend', '<div class="run">Run game</div>');
+				// itch's Run game button is 145 × 49 in a 640-wide frame, and scales with it
+				document.body.insertAdjacentHTML('beforeend', `<div class="run" style="--k: ${L.W / 640}">Run game</div>`);
 			}
 
 			const show = (t) => {

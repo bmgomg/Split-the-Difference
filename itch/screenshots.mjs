@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'screenshots');
-const URL = process.env.APP ?? 'http://localhost:2290/';
+const URL = process.env.APP ?? 'http://localhost:2291/';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = 9336;
 const KEY = 'BMG • Pigment of Imagination';

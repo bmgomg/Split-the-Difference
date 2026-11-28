@@ -6,7 +6,7 @@ An entry for Slapjam #3 (itch.io/jam/slapjam-ai-3, theme One Button; a mobile po
 judged on Fun, Visual Appeal and Theme; submissions close Nov 30, 2026, 15:00 UTC, and can't be updated after). A riff on
 The Floor Is Rainbow's colors: one big round button in the middle of the page, always, the only input, ever (Space and
 Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 page that scales to fit, up to 1.6× (itch's
-720 × 1280 frame). `npm run dev` serves it on port 2290; `npm run build:itch` zips it for itch.io.
+720 × 1280 frame). `npm run dev` serves it on port 2291; `npm run build:itch` zips it for itch.io.
 
 ## Rules
 
@@ -74,7 +74,7 @@ it and crosses the center; a win swells it, with a ring off the center. The cent
 - `itch/`: the itch.io art, after Stage Four's. Pages drawn from `art.js` (the button as an SVG string, after
   `One Button.svelte`, and the loop the GIFs play: two rounds, each won on its first pass, starting, as the stills show, at the mix in
   the center before the press, since a GIF's first frame is what shows while it's still; the designer's call) and `common.css` (the game's
-  fonts and title): `cover.html` (#cover 630 × 500, #embed 640 × 360, the Embed BG behind itch's Run game button, as the
+  fonts and title): `cover.html` (#cover 630 × 500, #embed 640 × 360, the Embed BG (itch draws it at its own size, centered, cropped, never scaled) behind itch's Run game button, as the
   game runs full screen, so its middle stays clear; #social 1200 × 630; #wide 840 × 360; `-preview` adds a stand-in Run
   game button, `@<secs>` shows a moment), `logo.html` (1000 × 300, on transparency), `rules.html` (how to play, 450 ×
   460 at 2×), `tile.html` (a seamless 960 × 960 background; set the page's background color to #121116). `sh

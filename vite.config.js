@@ -3,6 +3,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [sveltekit()],
-	server: { port: 2290, strictPort: true },
+	server: { port: 2291, strictPort: true },
 	test: { include: ['src/**/*.test.js'], environment: 'node' }
 });

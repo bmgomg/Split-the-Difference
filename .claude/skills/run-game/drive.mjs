@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const OUT = process.argv[2];
-const URL = process.argv[3] ?? 'http://localhost:2290/';
+const URL = process.argv[3] ?? 'http://localhost:2291/';
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PORT = 9335;
 

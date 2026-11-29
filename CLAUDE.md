@@ -25,8 +25,8 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   away; the star at stake drains over the pass. A wrong press costs a star too, and starts a new pass.
 - A press up to `GRACE` (0.2 s) after the answer went by still counts.
 - Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
-- For the first `TRAINING_ROUNDS` (3), the halves show their pigments as dots.
-- Hidden halves (`MEMORY_FROM`, round 6; 0 turns it off): from then on, the halves fade to gray once the colors take
+- For the first `TRAINING_ROUNDS` (5), the halves show their pigments as dots.
+- Hidden halves (`MEMORY_FROM`, round 11; 0 turns it off): from then on, the halves fade to gray once the colors take
   turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
   open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the halves" (the designer's call, to try).
 - A perfect streak (`STREAK_FROM`, 3; 0 turns it off): 3-star rounds in a row; from the third on, each earns a bonus

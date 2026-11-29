@@ -35,7 +35,7 @@ export const INTRO = 1.1;
 // From this round on, the halves hide (fade to gray) once the colors start taking turns, to be remembered; they show
 // again on a win and at the reveal, and while a resumed game counts in. Its rounds open longer, to take them in.
 // 0 turns it off.
-export const MEMORY_FROM = 6;
+export const MEMORY_FROM = 11;
 export const MEMORY_INTRO = 1.6;
 export const memoryRound = (round) => MEMORY_FROM > 0 && round >= MEMORY_FROM;
 

@@ -135,7 +135,7 @@ try {
 	await shot('4-playing.png');
 
 	// on to round MEMORY_FROM - 1, two perfect rounds behind, and win it: the streak's bonus
-	await evaluate(`Object.assign(G.S, { round: G.MEMORY_FROM - 1, streak: 2, score: 30, results: [3, 3, 2, 3], chances: 3, pass: 1 })`);
+	await evaluate(`Object.assign(G.S, { round: G.MEMORY_FROM - 1, streak: 2, score: 30, results: [3, 3, 2, 3, 3, 2, 3, 3, 3], chances: 3, pass: 1 })`);
 	await waitFor(() => evaluate(`G.S.phase === 'cycle' && G.current() === G.S.answer && G.S.t > 0.3`), 60000);
 	await press();
 	// the win's ring gone and the score rolled up, the win still showing

@@ -5,7 +5,7 @@
 //   1-home        Home, the button saying Next
 //   2-colors      the launcher: the colors, their pigments, the mixes
 //   3-ready       a new game, ready: the stars' rules, Start
-//   4-playing     round 1: the halves with their pigments, a color in the center
+//   4-playing     round 1: the halves (set: orange | green) with their pigments, a color in the center
 //   5-perfect     a perfect streak's bonus
 //   6-remember    the halves hidden, to be remembered
 //   7-best        the game over, a best score
@@ -127,6 +127,10 @@ try {
 	await shot('3-ready.png');
 
 	await pressWhen('start');
+	// halves that are mixes, not just pigments: orange (6) | green (3), their yellow cancelling out into purple (5),
+	// set in the intro, before the first pass picks the others
+	await waitFor(() => evaluate(`G.S.phase === 'intro'`));
+	await evaluate(`Object.assign(G.S, { a: 6, b: 3, answer: 5 })`);
 	await waitFor(() => evaluate(`G.S.phase === 'cycle' && G.S.idx === 1 && G.S.t > 0.5`));
 	await shot('4-playing.png');
 

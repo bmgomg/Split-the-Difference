@@ -75,7 +75,7 @@
 
 	.heading {
 		font-family: RC;
-		font-size: 13px;
+		font-size: 14px;
 		letter-spacing: 0.3em;
 		text-transform: uppercase;
 		color: var(--dim);
@@ -92,14 +92,14 @@
 		justify-items: center;
 		gap: 6px;
 		font-family: RC;
-		font-size: 13px;
+		font-size: 14px;
 		letter-spacing: 0.03em;
 		color: var(--dim);
 	}
 
 	.intro {
 		margin: 20px 0 0;
-		font-size: 16px;
+		font-size: 17px;
 		color: #ece9e3d0;
 	}
 
@@ -147,7 +147,7 @@
 
 	.caption {
 		font-family: RC;
-		font-size: 17px;
+		font-size: 18px;
 		color: var(--dim);
 	}
 
@@ -160,7 +160,7 @@
 		position: absolute;
 		bottom: 10px;
 		font-family: RC;
-		font-size: 12px;
+		font-size: 13px;
 		letter-spacing: 0.06em;
 		color: #ece9e366;
 	}

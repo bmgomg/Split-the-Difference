@@ -49,7 +49,7 @@
 		font-family: UB;
 		font-weight: 600;
 		font-size: 38px;
-		line-height: 1.12;
+		line-height: 1.22;
 		letter-spacing: 0.01em;
 		color: var(--ink);
 	}
@@ -63,7 +63,7 @@
 	.row {
 		display: flex;
 		gap: 9px;
-		margin-top: 18px;
+		margin-top: 26px;
 	}
 
 	.pip {
@@ -87,7 +87,7 @@
 	}
 
 	.tagline {
-		margin: 18px 0 0;
+		margin: 26px 0 0;
 		font-family: RC;
 		font-size: 15px;
 		letter-spacing: 0.2em;
@@ -98,7 +98,7 @@
 	.bottom {
 		padding: 0 34px;
 		gap: 9px;
-		font-size: 16px;
+		font-size: 17px;
 		line-height: 1.4;
 		text-align: center;
 		color: #ece9e3d0;

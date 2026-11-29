@@ -520,7 +520,7 @@
 
 	.sub {
 		font-family: RC;
-		font-size: 12px;
+		font-size: 13px;
 		fill: #ece9e399;
 		text-anchor: middle;
 		dominant-baseline: middle;

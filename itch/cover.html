@@ -110,7 +110,7 @@
 				embed: {
 					W: 640,
 					H: 360,
-					head: { x: 117, top: 124, title: 27, pips: 7, tagline: 11, lines: 2 },
+					head: { x: 117, top: 117, title: 27, pips: 7, tagline: 11, lines: 2 },
 					button: { x: 523, y: 180, size: 213 },
 					stars: { size: 0 },
 					word: { size: 0 }
@@ -118,8 +118,8 @@
 				social: {
 					W: 1200,
 					H: 630,
-					head: { x: 370, top: 170, title: 66, pips: 13, tagline: 22 },
-					idea: { x: 370, top: 400, disc: 40, say: 0 },
+					head: { x: 370, top: 155, title: 66, pips: 13, tagline: 22 },
+					idea: { x: 370, top: 410, disc: 40, say: 0 },
 					button: { x: 870, y: 315, size: 450 },
 					stars: { size: 0 },
 					word: { size: 0 }
@@ -127,7 +127,7 @@
 				wide: {
 					W: 840,
 					H: 360,
-					head: { x: 245, top: 98, title: 46, pips: 10, tagline: 16 },
+					head: { x: 245, top: 87, title: 46, pips: 10, tagline: 16 },
 					button: { x: 615, y: 180, size: 290 },
 					stars: { size: 0 },
 					word: { size: 0 }
@@ -148,7 +148,7 @@
 			$('.small').textContent = TITLE[0];
 			$('.big').textContent = TITLE[1];
 			$('.pips').style.gap = pips * 0.8 + 'px';
-			$('.pips').style.marginTop = pips * 1.5 + 'px';
+			$('.pips').style.marginTop = pips * 2.2 + 'px';
 			$('.pips').innerHTML = [4, 6, 2, 3, 1, 5, 7]
 				.map(
 					(c) =>
@@ -162,7 +162,7 @@
 				$('.tagline').style.textAlign = 'center';
 				$('.tagline').style.lineHeight = 1.6;
 				$('.tagline').style.fontSize = tagline + 'px';
-				$('.tagline').style.marginTop = tagline * 0.7 + 'px';
+				$('.tagline').style.marginTop = tagline * 1.2 + 'px';
 			} else {
 				$('.tagline').remove();
 			}

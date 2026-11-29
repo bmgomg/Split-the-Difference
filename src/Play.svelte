@@ -127,7 +127,7 @@
 
 	.label {
 		font-family: RC;
-		font-size: 13px;
+		font-size: 14px;
 		letter-spacing: 0.25em;
 		text-transform: uppercase;
 		color: var(--dim);
@@ -183,7 +183,7 @@
 
 	.hint {
 		margin-top: 22px;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--dim);
 	}
 
@@ -205,7 +205,7 @@
 	}
 
 	.line {
-		font-size: 17px;
+		font-size: 18px;
 		color: #ece9e3d0;
 	}
 
@@ -217,7 +217,7 @@
 		/* the hint's margin, less the first line's extra leading, so the two lines sit level */
 		margin: 20px 0 0;
 		padding: 0 20px;
-		font-size: 15.5px;
+		font-size: 16.5px;
 		line-height: 1.5;
 		color: #ece9e3d0;
 	}

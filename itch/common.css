@@ -42,7 +42,7 @@ body {
 	justify-items: center;
 	font-family: UB;
 	font-weight: 600;
-	line-height: 1.12;
+	line-height: 1.22;
 	white-space: nowrap;
 }
 
@@ -111,7 +111,7 @@ body {
 
 .btn svg .sub {
 	font-family: RC;
-	font-size: 12px;
+	font-size: 13px;
 	fill: #ece9e399;
 	text-anchor: middle;
 	dominant-baseline: middle;

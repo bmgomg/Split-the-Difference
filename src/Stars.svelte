@@ -66,7 +66,7 @@
 		position: absolute;
 		top: 46px;
 		font-family: RC;
-		font-size: 13px;
+		font-size: 14px;
 		letter-spacing: 0.3em;
 		text-transform: uppercase;
 		color: #ff6a5a;

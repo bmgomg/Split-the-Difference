@@ -3,13 +3,13 @@
 	<head>
 		<meta charset="utf-8" />
 		<title>Pigment of Imagination rules</title>
-		<!-- How to play, in a picture, for the itch.io page's text: 450 × 440, rendered at 2× by render.sh. Three steps,
+		<!-- How to play, in a picture, for the itch.io page's text: 450 × 540, rendered at 2× by render.sh. Three steps and a last word,
 		     each a small button and a line, nothing more: the halves; the colors taking turns; the press on the mix. -->
 		<link rel="stylesheet" href="common.css" />
 		<style>
 			body {
 				width: 450px;
-				height: 440px;
+				height: 540px;
 				display: grid;
 				align-content: center;
 				gap: 12px;
@@ -52,6 +52,16 @@
 				vertical-align: -3px;
 			}
 
+			/* the last word: the one button, under the steps, across the page */
+			.one {
+				margin-top: 18px;
+				text-align: center;
+				white-space: nowrap;
+				font-size: 17px;
+				line-height: 1.5;
+				color: #ece9e3e0;
+			}
+
 			.dot {
 				width: 14px;
 				height: 14px;
@@ -84,6 +94,10 @@
 					></span>
 				</div>
 			</div>
+		</div>
+
+		<div class="one">
+			One button is all there is:<br />it’s the menu, the controls, and the play field.<br />Tap, click, or press Space or Enter.
 		</div>
 
 		<script type="module">

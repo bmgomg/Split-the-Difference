@@ -43,6 +43,6 @@ render "cover.html#wide" 840 360 1 "$DIR/wide-cover.png"
 # the button and the title on transparency, for itch's logo (it replaces the page's title)
 render logo.html 1000 300 1 "$DIR/logo.png" --default-background-color=00000000
 # how to play, in a picture, for the page's text
-render rules.html 450 440 2 "$DIR/rules.png"
+render rules.html 450 540 2 "$DIR/rules.png"
 # a seamless tile for the page's background (set the page's background color to its ground, GROUND in tile.html)
 render tile.html 960 960 1 "$DIR/tile.png"

@@ -38,20 +38,28 @@ export function button({
 }) {
 	const id = `b${ids++}`;
 	const game = !label;
-	const dotsFor = (color, x) =>
-		`<g transform="translate(${x} 0)"><rect x="-9" y="-27" width="18" height="54" rx="9" fill="#0d0c10b8"/>` +
-		PIGMENTS.map(
-			(p, i) =>
-				`<circle cy="${(i - 1) * 16}" r="5" fill="${color & p ? COLOR[p] : 'none'}" stroke="${color & p ? '#0006' : '#ffffff40'}" stroke-width="${color & p ? 1 : 1.2}"/>`
-		).join('') +
-		'</g>';
+	// on a panel bent round the center, halfway between the well and the rim; side: -1 left, 1 right
+	const dotsFor = (color, side) => {
+		const r = 66;
+		const step = 16 / r;
+		const end = 18 / r;
+		const x = side * r * Math.cos(end);
+		const y = r * Math.sin(end);
+		return (
+			`<path d="M ${x} ${-y} A ${r} ${r} 0 0 ${side > 0 ? 1 : 0} ${x} ${y}" fill="none" stroke="#0d0c10b8" stroke-width="18" stroke-linecap="round"/>` +
+			PIGMENTS.map(
+				(p, i) =>
+					`<circle cx="${side * r * Math.cos((i - 1) * step)}" cy="${r * Math.sin((i - 1) * step)}" r="5" fill="${color & p ? COLOR[p] : 'none'}" stroke="${color & p ? '#0006' : '#ffffff40'}" stroke-width="${color & p ? 1 : 1.2}"/>`
+			).join('')
+		);
+	};
 
 	const halves = game
 		? `<g transform="rotate(${spin})">` +
 			`<rect x="${-R_FACE}" y="${-R_FACE}" width="${R_FACE}" height="${R_FACE * 2}" fill="${hidden ? GRAY_A : COLOR[a]}"/>` +
 			`<rect x="0" y="${-R_FACE}" width="${R_FACE}" height="${R_FACE * 2}" fill="${hidden ? GRAY_B : COLOR[b]}"/>` +
 			`<line x1="0" y1="${-R_FACE}" x2="0" y2="${R_FACE}" stroke="#0000004d" stroke-width="1.5"/>` +
-			(dots && !hidden ? dotsFor(a, -66) + dotsFor(b, 66) : '') +
+			(dots && !hidden ? dotsFor(a, -1) + dotsFor(b, 1) : '') +
 			'</g>'
 		: '';
 

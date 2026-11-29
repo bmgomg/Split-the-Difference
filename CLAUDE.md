@@ -77,7 +77,7 @@ it and crosses the center; a win swells it, with a ring off the center. The cent
   fonts and title): `cover.html` (#cover 630 × 500, #embed 640 × 360, the Embed BG (itch draws it at its own size, centered, cropped, never scaled) behind itch's Run game button, as the
   game runs full screen, so its middle stays clear; #social 1200 × 630; #wide 840 × 360; `-preview` adds a stand-in Run
   game button, `@<secs>` shows a moment), `logo.html` (1000 × 300, on transparency), `rules.html` (how to play, 450 ×
-  460 at 2×), `tile.html` (a seamless 960 × 960 background; set the page's background color to #121116). `sh
+  440 at 2×), `tile.html` (a seamless 960 × 960 background; set the page's background color to #121116). `sh
 itch/render.sh` renders the stills; `node itch/cover-gif.mjs [layout]` the GIFs (cover, embed, wide; Chrome, as headless Edge stalled; ffmpeg; each
   well under itch's ~3 MB); `node itch/screenshots.mjs`, with the dev server running, the screenshots, 720 × 1280,
   played for real by Space, the stats seeded.

@@ -205,14 +205,24 @@
 	const lines = (text) => text.split(' ');
 </script>
 
-<!-- the pigments of a color: three dots, red, yellow, blue, each filled if the color has it -->
-{#snippet dots(color, x)}
-	<g transform="translate({x} 0)">
-		<rect x="-9" y="-27" width="18" height="54" rx="9" fill="#0d0c10b8" />
+<!-- the pigments of a color: three dots, red, yellow, blue, top to bottom, each filled if the color has it, on a
+     panel bent round the button's center, halfway between the well and the rim; side: -1 left, 1 right -->
+{#snippet dots(color, side)}
+	{@const r = 64}
+	{@const step = 16 / r}
+	{@const end = 18 / r}
+	<g>
+		<path
+			d="M {side * r * Math.cos(end)} {-r * Math.sin(end)} A {r} {r} 0 0 {side > 0 ? 1 : 0} {side * r * Math.cos(end)} {r * Math.sin(end)}"
+			fill="none"
+			stroke="#0d0c10b8"
+			stroke-width="18"
+			stroke-linecap="round"
+		/>
 		{#each PIGMENTS as p, i (p)}
 			<circle
-				cx="0"
-				cy={(i - 1) * 16}
+				cx={side * r * Math.cos((i - 1) * step)}
+				cy={r * Math.sin((i - 1) * step)}
 				r="5"
 				fill={color & p ? COLOR[p] : 'none'}
 				stroke={color & p ? '#0006' : '#ffffff40'}
@@ -319,8 +329,8 @@
 						/>
 						<line x1="0" y1={-R_FACE} x2="0" y2={R_FACE} stroke="#0000004d" stroke-width="1.5" />
 						<g class="layer" style="opacity: {training ? 1 : 0}">
-							{@render dots(g.a, -66)}
-							{@render dots(g.b, 66)}
+							{@render dots(g.a, -1)}
+							{@render dots(g.b, 1)}
 						</g>
 					</g>
 

@@ -7,7 +7,7 @@ import { setSfx, sfx } from './sfx';
 
 const KEY = `${APP_STATE} • sound`;
 const VOLUME = 0.2;
-const FADE_MS = 5000;
+const FADE_MS = 1000;
 
 const saved = (() => {
 	try {

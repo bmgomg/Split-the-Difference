@@ -226,6 +226,7 @@
 		margin-top: 22px;
 		font-size: 16px;
 		color: var(--dim);
+		text-align: center;
 	}
 
 	.key {

@@ -15,9 +15,13 @@
 </script>
 
 <div class="top" style="height: {BUTTON_TOP}px;">
-	<!-- practice keeps no score: its name in the HUD's place -->
+	<!-- practice keeps no score: its name in the HUD's place, and the round under it -->
 	{#if g.practice}
-		<div class="mode">Practice</div>
+		<div class="mode">
+			<span>Practice</span>
+			<!-- (before the first round, kept, unseen, so the name doesn't shift as it starts) -->
+			<span class="label" class:unseen={!g.round}>Round {g.round || 1}</span>
+		</div>
 	{:else}
 		<div class="hud">
 			<div class="stat">
@@ -128,11 +132,17 @@
 	.mode {
 		height: 67px;
 		display: grid;
+		justify-items: center;
 		align-content: center;
+		gap: 4px;
 		font-family: UB;
 		font-size: 30px;
 		letter-spacing: 0.02em;
 		color: var(--ink);
+	}
+
+	.unseen {
+		visibility: hidden;
 	}
 
 	.stat {

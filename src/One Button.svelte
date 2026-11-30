@@ -76,7 +76,15 @@
 	let spinner = $state();
 	let pressed = $state(false);
 
+	// in a round, the button answers only while the colors take turns: not in the opening look (the center dark), nor
+	// after a press (the win, the reveal), when a press couldn't count
+	const inert = $derived(game && g.phase !== 'cycle');
+
 	const press = () => {
+		if (inert) {
+			return;
+		}
+
 		wakeAudio();
 		sfx.tap();
 		pressed = true;
@@ -258,7 +266,9 @@
 		bind:this={face}
 		class="button nohi"
 		class:pressed
+		class:inert
 		role="button"
+		aria-disabled={inert}
 		tabindex="-1"
 		aria-label={game ? 'Press when the center is the mix of the halves' : label?.text}
 		data-label={label?.text ?? ''}
@@ -493,6 +503,10 @@
 			scale 0.11s ease-out,
 			filter 0.11s;
 		touch-action: manipulation;
+	}
+
+	.button.inert {
+		cursor: default;
 	}
 
 	.button.pressed {

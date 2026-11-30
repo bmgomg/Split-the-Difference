@@ -14,7 +14,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   out. Seven colors: the rainbow's six and umber (111). Any two different colors mix into a third, different from both.
 - Two kinds of game, picked on the launcher: Challenge, the game below, and Practice (`S.practice`), training rounds
   only: the dots throughout, the halves never hidden, the pace no faster than the last training round's; it ends the
-  same way, "Out of stars", but keeps no score: left out of the stats (games, best), and "Practice" in the HUD's place
+  same way, "Out of stars", but keeps no score: left out of the stats (games, best), and "Practice", the round under it, in the HUD's place
   above the stars (the designer's call).
 - Each kind keeps its own saved game. Picking a kind on the launcher opens the game page on its saved game, paused
   (Resume), or on a new one, ready (Start): no Resume on the launcher (the designer's call).
@@ -44,7 +44,8 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 ## The button
 
 `One Button.svelte`, always in the middle (`BUTTON`, 290 px), above the pages, which push each other round it. It's the
-game itself while a round is on; otherwise it says what a press does, and when there's more than one thing, it says each
+game itself while a round is on, answering a press (its tap, sinking in) only while the colors take turns, not in the
+opening look, the win or the reveal, when a press couldn't count (`inert`); otherwise it says what a press does, and when there's more than one thing, it says each
 in turn, the main things for `ROTATE_MS` (3 s), the asides (Home, the sound switches) for `ASIDE_MS` (2 s), a switch
 just flipped for a whole 3 s (the designer's call),, a rainbow ring round its rim running out, dots under the words for which of them it is;
 a press within `ROTATE_GRACE_MS` of a change means the words before. What it says, by page (`labels()` in

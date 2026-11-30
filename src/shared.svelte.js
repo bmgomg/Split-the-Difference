@@ -67,7 +67,7 @@ export const labels = () => {
 	}
 
 	if (phase === 'over') {
-		return [{ text: 'Play again', act: practice ? 'practice' : 'challenge' }, HOME];
+		return [practice ? { text: 'Practice more', act: 'practice' } : { text: 'Play again', act: 'challenge' }, HOME];
 	}
 
 	return null;

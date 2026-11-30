@@ -45,7 +45,7 @@
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	{#if over}
 		<div class="end" in:rise={{ dy: 20, duration: 400 }}>
-			<div class="big">{g.practice ? 'Practice over' : 'Game over'}</div>
+			<div class="big">{g.practice ? 'Out of stars' : 'Game over'}</div>
 			<div class="line">
 				{g.rounds}
 				{g.rounds === 1 ? 'round' : 'rounds'} · <span class="gold">★</span>

@@ -14,8 +14,11 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   out. Seven colors: the rainbow's six and umber (111). Any two different colors mix into a third, different from both.
 - Two kinds of game, picked on the launcher: Challenge, the game below, and Practice (`S.practice`), training rounds
   only: the dots throughout, the halves never hidden, the pace no faster than the last training round's; it ends the
-  same way, "Practice over", but is left out of the stats (games, best), and its Start says "practice" under it.
-- A new game (Challenge, Practice, Play again, which plays the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
+  same way, "Out of stars", but keeps no score: left out of the stats (games, best), and "Practice" in the HUD's place
+  above the stars (the designer's call).
+- Each kind keeps its own saved game. Picking a kind on the launcher opens the game page on its saved game, paused
+  (Resume), or on a new one, ready (Start): no Resume on the launcher (the designer's call).
+- A new game (Challenge, Practice, New game, Play again or Practice more, which play the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
   there from Home, to be read at the moment they matter; the designer's call); Start begins the first round, and the
   music. Resume needs no Start.
 - A round: two colors split the button, left and right; their mix is the answer. The five other colors take turns in the
@@ -36,7 +39,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   star ("Perfect! +1★"), and the line below the button shows the streak ("Perfect streak ×3") from 2 on. The average at the end counts the
   rounds' own stars only.
 - Leaving the window or hiding the tab pauses (the button says Resume, then Home); the pass carries on from the color that was
-  showing. The game is saved on each round, on a pause and as the page goes; a reload offers it on the launcher.
+  showing. The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
 
 ## The button
 
@@ -49,12 +52,12 @@ a press within `ROTATE_GRACE_MS` of a change means the words before. What it say
 
 - Home: Next · Mute sounds · Mute music (each Unmute once pressed, saved; a switch flipped keeps its place in the turn
   and is said for a whole turn, to flip back).
-- The launcher: Challenge · Practice · Home, or with a saved game, Resume (its round and score under it, or "practice ·
-  round n") · Home · Challenge · Practice (Home right after Resume, so a press meant for Resume landing late goes Home,
-  the game still saved, not to a new game). A line of words too wide for the face (Challenge) shrinks to fit (`fit`).
+- The launcher: Challenge · Practice · Home. A line of words too wide for the face (Challenge) shrinks to fit (`fit`).
 - The game: ready, Start · Home · Reset stats (only once there are stats, and not in practice, last, a 2 s aside, and asking first: a press
-  turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
-  Home (the designer's calls).
+  turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume (its round, and in a
+  challenge its score, under it) · Home · New game (Home right after Resume, so a press meant for Resume landing late
+  goes Home, the game still saved, not to a new game; Home → Next → its kind → Resume brings it back); over, Play again
+  (in practice, Practice more) · Home (the designer's calls).
 
 Its face rolls round once as the pages push, the way they go, and spins its halves in each round; a wrong press shakes
 it and crosses the center; a win swells it, with a ring off the center. The center's color lights the page round it.

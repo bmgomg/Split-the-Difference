@@ -37,7 +37,12 @@ export const INTRO = 1.1;
 // 0 turns it off.
 export const MEMORY_FROM = 11;
 export const MEMORY_INTRO = 1.6;
-export const memoryRound = (round) => MEMORY_FROM > 0 && round >= MEMORY_FROM;
+export const memoryRound = (round) => !S.practice && MEMORY_FROM > 0 && round >= MEMORY_FROM;
+
+// For the first rounds, the halves show their pigments as dots, to learn by. A practice game is all such rounds: the
+// dots throughout, the halves never hidden, the pace no faster than the last of them.
+export const TRAINING_ROUNDS = 5;
+export const training = (round) => S.practice || round <= TRAINING_ROUNDS;
 
 // A perfect streak: 3-star rounds in a row. From the STREAK_FROMth on, each earns a bonus star. 0 turns it off.
 export const STREAK_FROM = 3;
@@ -98,7 +103,9 @@ export const S = {
 	streak: 0,
 	bonus: 0,
 	// the intro's length, for the ring that counts it
-	introLen: INTRO
+	introLen: INTRO,
+	// a practice game: training rounds only, not counted in the stats
+	practice: false
 };
 
 let hooks = {};
@@ -116,9 +123,11 @@ export const stake = () => {
 	return Math.max(0, 1 - (S.idx + S.t / S.show) / PASS);
 };
 
-// a new game waits, ready, for a press (start) before its first round, for the rules below the button to be read
-export function newGame() {
+// a new game waits, ready, for a press (start) before its first round, for the rules below the button to be read;
+// practice: training rounds only
+export function newGame(practice = false) {
 	Object.assign(S, {
+		practice,
 		round: 0,
 		results: [],
 		score: 0,
@@ -160,7 +169,7 @@ function startRound() {
 		a,
 		b,
 		answer: mix(a, b),
-		show: showFor(S.round),
+		show: showFor(S.practice ? Math.min(S.round, TRAINING_ROUNDS) : S.round),
 		chances: STARS,
 		pass: 0,
 		order: [],
@@ -400,7 +409,8 @@ const KEPT = [
 	'won',
 	'streak',
 	'bonus',
-	'introLen'
+	'introLen',
+	'practice'
 ];
 
 // a game under way, to save; null for none
@@ -420,5 +430,6 @@ export const snapshot = () => {
 
 // a saved game back, paused
 export const restore = (snap) => {
-	Object.assign(S, structuredClone(snap), { phase: 'paused', grace: 0, ending: false });
+	// (a game saved before practice came in was a challenge)
+	Object.assign(S, { practice: false }, structuredClone(snap), { phase: 'paused', grace: 0, ending: false });
 };

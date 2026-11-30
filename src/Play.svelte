@@ -1,5 +1,5 @@
 <script>
-	import { BUTTON, BUTTON_TOP, DY, TRAINING_ROUNDS } from './const';
+	import { BUTTON, BUTTON_TOP, DY } from './const';
 	import { COLOR, NAME, STREAK_FROM } from './game';
 	import { ss } from './shared.svelte';
 	import Roller from './Roller.svelte';
@@ -15,22 +15,27 @@
 </script>
 
 <div class="top" style="height: {BUTTON_TOP}px;">
-	<div class="hud">
-		<div class="stat">
-			<span class="label">Round</span>
-			<span class="value">
-				{#if g.round}<Roller value={g.round} />{:else}–{/if}
-			</span>
+	<!-- practice keeps no score: its name in the HUD's place -->
+	{#if g.practice}
+		<div class="mode">Practice</div>
+	{:else}
+		<div class="hud">
+			<div class="stat">
+				<span class="label">Round</span>
+				<span class="value">
+					{#if g.round}<Roller value={g.round} />{:else}–{/if}
+				</span>
+			</div>
+			<div class="stat main">
+				<span class="label">Score</span>
+				<span class="value"><Roller value={g.score ?? 0} /></span>
+			</div>
+			<div class="stat">
+				<span class="label">Best</span>
+				<span class="value"><Roller value={best} /></span>
+			</div>
 		</div>
-		<div class="stat main">
-			<span class="label">Score</span>
-			<span class="value"><Roller value={g.score ?? 0} /></span>
-		</div>
-		<div class="stat">
-			<span class="label">Best</span>
-			<span class="value"><Roller value={best} /></span>
-		</div>
-	</div>
+	{/if}
 
 	<div class="stake" class:hidden={over || g.phase === 'reveal'}>
 		<Stars />
@@ -40,7 +45,7 @@
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	{#if over}
 		<div class="end" in:rise={{ dy: 20, duration: 400 }}>
-			<div class="big">Game over</div>
+			<div class="big">{g.practice ? 'Practice over' : 'Game over'}</div>
 			<div class="line">
 				{g.rounds}
 				{g.rounds === 1 ? 'round' : 'rounds'} · <span class="gold">★</span>
@@ -84,7 +89,7 @@
 			{/if}
 		</div>
 		<div class="hint">
-			{#if g.round <= TRAINING_ROUNDS}
+			{#if g.training}
 				Press when the center is the mix of the halves
 			{:else if g.streak >= 2 && STREAK_FROM > 0}
 				Perfect streak <span class="gold">×{g.streak}</span>
@@ -117,6 +122,17 @@
 		grid-template-columns: 1fr 1.3fr 1fr;
 		align-items: end;
 		width: 380px;
+	}
+
+	/* as tall as the HUD, so the stars below stay put */
+	.mode {
+		height: 67px;
+		display: grid;
+		align-content: center;
+		font-family: UB;
+		font-size: 30px;
+		letter-spacing: 0.02em;
+		color: var(--ink);
 	}
 
 	.stat {

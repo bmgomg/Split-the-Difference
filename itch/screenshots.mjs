@@ -122,7 +122,7 @@ try {
 	await sleep(1300);
 	await shot('2-colors.png');
 
-	await pressWhen('play');
+	await pressWhen('challenge');
 	await sleep(1200);
 	await shot('3-ready.png');
 

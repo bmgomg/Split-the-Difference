@@ -22,6 +22,3 @@ export const ROTATE_MS = 3000;
 export const ASIDE_MS = 2000;
 // a press this soon after the button changed its words still means the words before
 export const ROTATE_GRACE_MS = 220;
-
-// the pigments' dots on the halves for the first rounds, to learn by
-export const TRAINING_ROUNDS = 5;

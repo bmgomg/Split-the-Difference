@@ -168,6 +168,36 @@ describe('hidden halves', () => {
 	});
 });
 
+describe('practice', () => {
+	beforeEach(() => {
+		G.newGame(true);
+		G.start();
+	});
+
+	it('is training rounds only: the dots throughout, the halves never hidden', () => {
+		winTo(G.MEMORY_FROM + 1);
+		expect(G.training(S.round)).toBe(true);
+		expect(S.timer).toBe(G.INTRO);
+		until(() => S.phase === 'cycle');
+		expect(G.hidden()).toBe(false);
+	});
+
+	it('speeds up no further than the last training round', () => {
+		winTo(G.TRAINING_ROUNDS + 3);
+		expect(S.show).toBe(G.showFor(G.TRAINING_ROUNDS));
+	});
+
+	it('is kept when saved, and a new game is a challenge again', () => {
+		until(() => S.phase === 'cycle');
+		const snap = JSON.parse(JSON.stringify(G.snapshot()));
+		G.newGame();
+		expect(S.practice).toBe(false);
+		expect(G.training(G.TRAINING_ROUNDS + 1)).toBe(false);
+		G.restore(snap);
+		expect(S.practice).toBe(true);
+	});
+});
+
 describe('a perfect streak', () => {
 	it('earns a bonus star a round from its STREAK_FROMth round on', () => {
 		winTo(G.STREAK_FROM);

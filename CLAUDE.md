@@ -12,7 +12,10 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 
 - A color is three pigments, three bits: red 100, yellow 010, blue 001. Two colors mix by XOR: pigments they share cancel
   out. Seven colors: the rainbow's six and umber (111). Any two different colors mix into a third, different from both.
-- A new game (Play, New game, Play again) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
+- Two kinds of game, picked on the launcher: Challenge, the game below, and Practice (`S.practice`), training rounds
+  only: the dots throughout, the halves never hidden, the pace no faster than the last training round's; it ends the
+  same way, "Practice over", but is left out of the stats (games, best), and its Start says "practice" under it.
+- A new game (Challenge, Practice, Play again, which plays the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
   there from Home, to be read at the moment they matter; the designer's call); Start begins the first round, and the
   music. Resume needs no Start.
 - A round: two colors split the button, left and right; their mix is the answer. The five other colors take turns in the
@@ -25,7 +28,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   away; the star at stake drains over the pass. A wrong press costs a star too, and starts a new pass.
 - A press up to `GRACE` (0.2 s) after the answer went by still counts.
 - Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
-- For the first `TRAINING_ROUNDS` (5), the halves show their pigments as dots.
+- For the first `TRAINING_ROUNDS` (5; `training()` in `game.js`), the halves show their pigments as dots.
 - Hidden halves (`MEMORY_FROM`, round 11; 0 turns it off): from then on, the halves fade to gray once the colors take
   turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
   open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the halves" (the designer's call, to try).
@@ -46,9 +49,10 @@ a press within `ROTATE_GRACE_MS` of a change means the words before. What it say
 
 - Home: Next · Mute sounds · Mute music (each Unmute once pressed, saved; a switch flipped keeps its place in the turn
   and is said for a whole turn, to flip back).
-- The launcher: Play · Home, or with a saved game, Resume (its round and score under it) · Home · New game (Home
-  between, so a press meant for Resume landing late goes Home, the game still saved, not to a new game).
-- The game: ready, Start · Home · Reset stats (only once there are stats, last, a 2 s aside, and asking first: a press
+- The launcher: Challenge · Practice · Home, or with a saved game, Resume (its round and score under it, or "practice ·
+  round n") · Home · Challenge · Practice (Home right after Resume, so a press meant for Resume landing late goes Home,
+  the game still saved, not to a new game). A line of words too wide for the face (Challenge) shrinks to fit (`fit`).
+- The game: ready, Start · Home · Reset stats (only once there are stats, and not in practice, last, a 2 s aside, and asking first: a press
   turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume · Home (the game stays saved, Home → Next → Resume brings it back); over, Play again ·
   Home (the designer's calls).
 

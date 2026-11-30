@@ -1,6 +1,6 @@
 <script>
 	import { untrack } from 'svelte';
-	import { BUTTON, BUTTON_TOP, DX, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS, TRAINING_ROUNDS } from './const';
+	import { BUTTON, BUTTON_TOP, DX, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS } from './const';
 	import { COLOR, PIGMENTS } from './game';
 	import { act, labels, ss } from './shared.svelte';
 	import { sfx, wakeAudio } from './sfx';
@@ -196,13 +196,30 @@
 		return 0;
 	});
 
-	const training = $derived(game && g.round <= TRAINING_ROUNDS);
+	const training = $derived(game && g.training);
 
 	// the light the button gives the page round it: the center's color while playing, a slow rainbow otherwise
 	const glow = $derived(game ? (center ? COLOR[center] : '#ffffff') : '#ffffff');
 	const glowOpacity = $derived(game ? (center ? 0.5 : 0.08) : 0);
 
 	const lines = (text) => text.split(' ');
+
+	// a line of words too wide for the face (Challenge) shrinks to fit it; measured again once the fonts are in
+	const FIT_W = 150;
+
+	function fit(node) {
+		const run = () => {
+			node.style.fontSize = '';
+			const w = node.getBBox().width;
+
+			if (w > FIT_W) {
+				node.style.fontSize = `${(parseFloat(getComputedStyle(node).fontSize) * FIT_W) / w}px`;
+			}
+		};
+
+		run();
+		document.fonts?.ready.then(run);
+	}
 </script>
 
 <!-- the pigments of a color: three dots, red, yellow, blue, top to bottom, each filled if the color has it, on a
@@ -341,7 +358,9 @@
 								{@const ls = lines(label.text)}
 								<g class="label" in:rise={{ dy: 22, duration: 300, delay: 120 }} out:rise={{ dy: -22, duration: 220 }}>
 									{#each ls as line, i (i)}
-										<text y={(i - (ls.length - 1) / 2) * 32 + (label.sub ? -6 : 4)} class="word" class:long={ls.length > 1}>{line}</text>
+										<text y={(i - (ls.length - 1) / 2) * 32 + (label.sub ? -6 : 4)} class="word" class:long={ls.length > 1} use:fit
+												>{line}</text
+											>
 									{/each}
 									{#if label.sub}
 										<text y={(ls.length - 1) * 16 + 30} class="sub">{label.sub}</text>

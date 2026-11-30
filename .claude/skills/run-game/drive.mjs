@@ -137,7 +137,7 @@ try {
 	await shot('2-launcher.png');
 	console.log('launcher', JSON.stringify(await state()));
 
-	await pressWhen('play');
+	await pressWhen('challenge');
 	await sleep(900);
 	await shot('3a-ready.png');
 	console.log('ready', JSON.stringify(await state()));
@@ -172,13 +172,19 @@ try {
 	await sleep(700);
 	await shot('6-paused.png');
 	console.log('paused', JSON.stringify(await state()));
-	// Home from the pause, the game saved: Next, and the launcher offers to resume it
+	// Home from the pause, the game saved, and the page reloaded: Next → Challenge opens the game on it, paused, saying
+	// Resume (Home, New game in turn)
 	await pressWhen('home');
 	await sleep(900);
+	await send('Page.reload');
+	await waitFor(async () => (await label())?.startsWith('Next'));
+	await sleep(400);
 	await pressWhen('next');
 	await sleep(900);
-	await shot('6b-launcher-resume.png');
-	console.log('saved', JSON.stringify({ ...(await state()), saved: await evaluate('ss.saved') }));
+	await pressWhen('challenge');
+	await sleep(900);
+	await shot('6b-resume.png');
+	console.log('saved', JSON.stringify(await state()));
 	await pressWhen('resume');
 	await sleep(400);
 
@@ -209,6 +215,37 @@ try {
 	await shot('9-over.png');
 	console.log('over', JSON.stringify(await state()));
 
+	// practice: Home → Next → Practice → Start; past MEMORY_FROM, the dots still on, the halves never hidden, and the
+	// game left out of the stats
+	await pressWhen('home');
+	await sleep(900);
+	await pressWhen('next');
+	await sleep(900);
+	await shot('9a-launcher.png');
+	await pressWhen('practice');
+	await sleep(900);
+	await shot('9b-practice-ready.png');
+	await pressWhen('start');
+	const statsBefore = await evaluate('JSON.stringify(ss.stats)');
+	await waitFor(() => evaluate("G.S.phase === 'cycle'"));
+	await evaluate('G.S.round = G.MEMORY_FROM + 1');
+	await sleep(600);
+	await shot('9c-practice.png');
+	console.log('practice', JSON.stringify({ ...(await state()), practice: await evaluate('G.S.practice'), training: await evaluate('ss.g.training'), hidden: await evaluate('G.hidden()') }));
+	// paused, New game lets it go: a new practice game, ready
+	await evaluate("window.dispatchEvent(new Event('blur'))");
+	await sleep(500);
+	await pressWhen('new game');
+	await sleep(600);
+	console.log('new game', JSON.stringify({ ...(await state()), practice: await evaluate('G.S.practice') }));
+	await pressWhen('start');
+	await waitFor(() => evaluate("G.S.phase === 'cycle'"));
+	await evaluate('G.S.chances = 0');
+	await waitFor(() => evaluate("G.S.phase === 'over'"), 30000);
+	await sleep(900);
+	await shot('9d-practice-over.png');
+	console.log('practice over', JSON.stringify({ ...(await state()), statsBefore, statsAfter: await evaluate('JSON.stringify(ss.stats)') }));
+
 	// ---------- itch's frame: a 720 × 1280 phone, by touch ----------
 	await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 	await send('Emulation.setDeviceMetricsOverride', { width: 720, height: 1280, deviceScaleFactor: 1, mobile: true });
@@ -220,7 +257,7 @@ try {
 	await sleep(250);
 	await tap();
 	await sleep(1200);
-	await waitFor(async () => (await label())?.startsWith('Play'));
+	await waitFor(async () => (await label())?.startsWith('Challenge'));
 	await sleep(250);
 	await tap();
 	await sleep(900);

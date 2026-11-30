@@ -95,6 +95,8 @@
 		<div class="hint">
 			{#if g.training}
 				Press when the center is the mix of the halves
+				<!-- the rule that matters most, said again while the dots show it at work, as bright as on the launcher -->
+				<div class="key">Shared pigments cancel out</div>
 			{:else if g.streak >= 2 && STREAK_FROM > 0}
 				Perfect streak <span class="gold">×{g.streak}</span>
 			{:else}
@@ -224,6 +226,15 @@
 		margin-top: 22px;
 		font-size: 16px;
 		color: var(--dim);
+	}
+
+	.key {
+		margin-top: 8px;
+		font-family: RC;
+		font-weight: 500;
+		font-size: 16px;
+		letter-spacing: 0.04em;
+		color: var(--ink);
 	}
 
 	.end {

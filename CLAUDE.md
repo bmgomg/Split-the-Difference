@@ -31,7 +31,9 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   away; the star at stake drains over the pass. A wrong press costs a star too, and starts a new pass.
 - A press up to `GRACE` (0.2 s) after the answer went by still counts.
 - Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
-- For the first `TRAINING_ROUNDS` (5; `training()` in `game.js`), the halves show their pigments as dots.
+- For the first `TRAINING_ROUNDS` (5; `training()` in `game.js`), the halves show their pigments as dots, and the line
+  below the button, "Press when the center is the mix of the halves", adds "Shared pigments cancel out", bright, as on
+  the launcher (the rule that matters most, said again while the dots show it at work).
 - Hidden halves (`MEMORY_FROM`, round 11; 0 turns it off): from then on, the halves fade to gray once the colors take
   turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
   open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the halves" (the designer's call, to try).

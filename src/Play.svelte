@@ -102,8 +102,8 @@
 			{/if}
 		</div>
 		<!-- the button is the game while a round is on: the way to its menu (Resume · Home) is to pause, holding it
-		     between rounds, when a press couldn't count (or by switching away) -->
-		<div class="note">Hold the button between rounds to pause</div>
+		     (or switching away) -->
+		<div class="note">Hold the button to pause</div>
 	{/if}
 </div>
 

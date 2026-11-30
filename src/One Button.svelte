@@ -86,10 +86,11 @@
 	// after a press (the win, the reveal), when a press couldn't count
 	const inert = $derived(game && g.phase !== 'cycle');
 
-	// Between rounds (the win's moment, the next round's opening look), a hold pauses: the press that starts it
-	// couldn't count anyway, so pausing costs nothing and gives nothing away. While the colors take turns, a press is
-	// just a press. The hold carries on if the colors start meanwhile (the pass picks up from the color then showing).
-	const holdable = $derived(game && (g.phase === 'intro' || g.phase === 'hit'));
+	// In a round, a hold pauses. The press that starts it counts as it lands, as any press does (a win, or a wrong
+	// press and its star), so a hold can't dodge a wrong press: between rounds (the win's moment, the next round's
+	// opening look) it costs nothing, while the colors take turns, what that press does. It carries on through a win or
+	// a new pass (the pass picks up from the color then showing), and is let go if the game ends.
+	const holdable = $derived(game && ['intro', 'hit', 'cycle'].includes(g.phase));
 	let holdAt = $state(0);
 	const holdFill = $derived(holdAt && now - holdAt >= HOLD_SHOW_MS ? Math.min(1, (now - holdAt) / HOLD_MS) : 0);
 	const release = () => (holdAt = 0);
@@ -102,11 +103,11 @@
 	});
 
 	const press = () => {
-		if (inert) {
-			if (holdable) {
-				holdAt = performance.now();
-			}
+		if (holdable) {
+			holdAt = performance.now();
+		}
 
+		if (inert) {
 			return;
 		}
 
@@ -375,7 +376,7 @@
 				transform="rotate(-90)"
 				opacity={rotating ? 0.9 : 0}
 			/>
-			<!-- a hold between rounds, filling it on the way to a pause -->
+			<!-- a hold in a round, filling it on the way to a pause -->
 			<circle
 				class="hold"
 				r={R_RIM}

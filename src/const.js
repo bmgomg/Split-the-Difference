@@ -22,3 +22,8 @@ export const ROTATE_MS = 3000;
 export const ASIDE_MS = 2000;
 // a press this soon after the button changed its words still means the words before
 export const ROTATE_GRACE_MS = 220;
+
+// Between rounds (a win's moment, and the next round's opening look, when a press couldn't count), holding the button
+// this long pauses the game, a ring filling round its rim meanwhile, shown once the hold outlasts a tap
+export const HOLD_MS = 600;
+export const HOLD_SHOW_MS = 120;

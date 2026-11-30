@@ -1,8 +1,8 @@
 <script>
 	import { untrack } from 'svelte';
-	import { BUTTON, BUTTON_TOP, DX, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS } from './const';
+	import { BUTTON, BUTTON_TOP, DX, HOLD_MS, HOLD_SHOW_MS, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS } from './const';
 	import { COLOR, PIGMENTS } from './game';
-	import { act, labels, ss } from './shared.svelte';
+	import { act, labels, pause, ss } from './shared.svelte';
 	import { sfx, wakeAudio } from './sfx';
 	import { rise } from './utils';
 
@@ -59,6 +59,12 @@
 				sfx.flip();
 			}
 
+			// held long enough between rounds: paused
+			if (holdAt && t - holdAt >= HOLD_MS) {
+				holdAt = 0;
+				pause();
+			}
+
 			raf = requestAnimationFrame(step);
 		};
 
@@ -80,8 +86,27 @@
 	// after a press (the win, the reveal), when a press couldn't count
 	const inert = $derived(game && g.phase !== 'cycle');
 
+	// Between rounds (the win's moment, the next round's opening look), a hold pauses: the press that starts it
+	// couldn't count anyway, so pausing costs nothing and gives nothing away. While the colors take turns, a press is
+	// just a press. The hold carries on if the colors start meanwhile (the pass picks up from the color then showing).
+	const holdable = $derived(game && (g.phase === 'intro' || g.phase === 'hit'));
+	let holdAt = $state(0);
+	const holdFill = $derived(holdAt && now - holdAt >= HOLD_SHOW_MS ? Math.min(1, (now - holdAt) / HOLD_MS) : 0);
+	const release = () => (holdAt = 0);
+
+	// the hold let go if the game moves on from a round (paused, over, or the page left)
+	$effect(() => {
+		if (!game || !['intro', 'hit', 'cycle'].includes(g.phase)) {
+			holdAt = 0;
+		}
+	});
+
 	const press = () => {
 		if (inert) {
+			if (holdable) {
+				holdAt = performance.now();
+			}
+
 			return;
 		}
 
@@ -118,6 +143,15 @@
 		press();
 	};
 
+	$effect(() => {
+		window.addEventListener('pointerup', release);
+		window.addEventListener('pointercancel', release);
+		return () => {
+			window.removeEventListener('pointerup', release);
+			window.removeEventListener('pointercancel', release);
+		};
+	});
+
 	// Space and Enter press it too (the same one input), from anywhere on the page
 	$effect(() => {
 		const onKey = (e) => {
@@ -127,8 +161,18 @@
 			}
 		};
 
+		const onKeyUp = (e) => {
+			if (e.key === ' ' || e.key === 'Enter') {
+				release();
+			}
+		};
+
 		window.addEventListener('keydown', onKey);
-		return () => window.removeEventListener('keydown', onKey);
+		window.addEventListener('keyup', onKeyUp);
+		return () => {
+			window.removeEventListener('keydown', onKey);
+			window.removeEventListener('keyup', onKeyUp);
+		};
 	});
 
 	// ---------- motion ----------
@@ -330,6 +374,18 @@
 				stroke-dasharray="{CIRC_RIM * rimLeft} {CIRC_RIM}"
 				transform="rotate(-90)"
 				opacity={rotating ? 0.9 : 0}
+			/>
+			<!-- a hold between rounds, filling it on the way to a pause -->
+			<circle
+				class="hold"
+				r={R_RIM}
+				fill="none"
+				stroke="url(#rainbow)"
+				stroke-width="3"
+				stroke-linecap="round"
+				stroke-dasharray="{CIRC_RIM * holdFill} {CIRC_RIM}"
+				transform="rotate(-90)"
+				opacity={holdFill ? 0.9 : 0}
 			/>
 
 			<g clip-path="url(#face-clip)">
@@ -535,6 +591,10 @@
 
 	.rim {
 		transition: opacity 0.3s;
+	}
+
+	.hold {
+		transition: opacity 0.15s;
 	}
 
 	.word {

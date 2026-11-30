@@ -39,8 +39,10 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   star ("Perfect! +1★"), and the line below the button shows the streak ("Perfect streak ×3") from 2 on. The average at the end counts the
   rounds' own stars only.
 - Leaving the window or hiding the tab pauses (the button says Resume, then Home); the pass carries on from the color that was
-  showing. While a round is on, a note at the foot of the game page says so: "Switch away from the game to pause" (the
-  way to the button's menu). The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
+  showing. Holding the button `HOLD_MS` (0.6 s) between rounds (the win's moment, the next round's opening look, when
+  a press couldn't count) pauses too, the rainbow ring filling round the rim (shown once the hold outlasts a tap); while
+  the colors take turns a press is just a press, so a hold can't dodge a wrong press. While a round is on, a note at the
+  foot of the game page says so: "Hold the button between rounds to pause" (the way to the button's menu). The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
 
 ## The button
 

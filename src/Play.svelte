@@ -101,8 +101,9 @@
 				{g.show?.toFixed(1)} s a color
 			{/if}
 		</div>
-		<!-- the button is the game while a round is on: the way to its menu (Resume · Home · New game) is to pause -->
-		<div class="note">Switch away from the game to pause</div>
+		<!-- the button is the game while a round is on: the way to its menu (Resume · Home) is to pause, holding it
+		     between rounds, when a press couldn't count (or by switching away) -->
+		<div class="note">Hold the button between rounds to pause</div>
 	{/if}
 </div>
 

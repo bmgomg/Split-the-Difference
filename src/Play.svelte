@@ -101,6 +101,8 @@
 				{g.show?.toFixed(1)} s a color
 			{/if}
 		</div>
+		<!-- the button is the game while a round is on: the way to its menu (Resume · Home · New game) is to pause -->
+		<div class="note">Switch away from the game to pause</div>
 	{/if}
 </div>
 
@@ -139,6 +141,16 @@
 		font-size: 30px;
 		letter-spacing: 0.02em;
 		color: var(--ink);
+	}
+
+	/* at the foot of the page, as the launcher's credit */
+	.note {
+		position: absolute;
+		bottom: 12px;
+		font-family: RC;
+		font-size: 14px;
+		letter-spacing: 0.06em;
+		color: #ece9e380;
 	}
 
 	.unseen {

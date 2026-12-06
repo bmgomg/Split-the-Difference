@@ -47,7 +47,7 @@
 	</div>
 </div>
 
-<div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
+<div class="bottom" class:practice={g.practice} style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	{#if over}
 		<div class="end" in:rise={{ dy: 20, duration: 400 }}>
 			<div class="big">{g.practice ? 'Out of stars' : 'Game over'}</div>
@@ -231,6 +231,24 @@
 	.bottom {
 		align-content: start;
 		padding-top: 38px;
+	}
+
+	/* practice: the words higher, the pause note right under the hint, so the colors at the foot have room */
+	.bottom.practice {
+		padding-top: 24px;
+	}
+
+	.practice .hint {
+		margin-top: 14px;
+	}
+
+	.practice .note {
+		position: static;
+		margin-top: 12px;
+	}
+
+	.practice .strip {
+		bottom: 18px;
 	}
 
 	.say {

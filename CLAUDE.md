@@ -45,7 +45,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   showing. Holding the button `HOLD_MS` (0.6 s) in a round pauses too, the rainbow ring filling round the rim (shown
   once the hold outlasts a tap). The press that starts it counts as it lands (a win, or a wrong press and its star), so a
   hold can't dodge a wrong press: between rounds (the win's moment, the next round's opening look) it costs nothing.
-  While a round is on, a note at the foot of the game page says so: "Hold the button to pause" (the way to the button's menu). The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
+  While a round is on, a note at the foot of the game page says so: "Hold the button to pause" (the way to the button's menu; in practice, right under the hint, the words below the button sitting higher, to leave the foot to the colors). The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
 
 ## The button
 

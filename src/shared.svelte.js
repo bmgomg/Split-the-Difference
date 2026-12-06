@@ -1,5 +1,5 @@
 // The store `ss`: the page shown, what the game shows (copied from game.js's S every frame by sync), the stats, the
-// saved games (one for each kind, challenge and practice), and what the one button says and does.
+// games kept (the challenge saved, practice held for the session), and what the one button says and does.
 import { APP_STATE, ASIDE_MS, ROTATE_MS } from './const';
 import * as G from './game';
 import { sfx } from './sfx';
@@ -61,9 +61,12 @@ export const labels = () => {
 
 	// (Home right after Resume: a press meant for Resume landing late goes Home, the game still saved, not to a new one)
 	if (phase === 'paused') {
-		// (practice counts no rounds, and keeps no score)
-		const sub = practice ? undefined : `round ${ss.g.round} · ${ss.g.score} ★`;
-		return [{ text: 'Resume', sub, act: 'resume' }, HOME, { text: 'New game', act: 'new' }];
+		// practice: nothing to count, nothing to start over
+		if (practice) {
+			return [{ text: 'Resume', act: 'resume' }, HOME];
+		}
+
+		return [{ text: 'Resume', sub: `round ${ss.g.round} · ${ss.g.score} ★`, act: 'resume' }, HOME, { text: 'New game', act: 'new' }];
 	}
 
 	if (phase === 'over') {
@@ -84,7 +87,8 @@ export function act(what) {
 	} else if (what === 'challenge' || what === 'practice') {
 		const practice = what === 'practice';
 
-		// its game under way: the one in hand, paused, or the one saved; else a new one
+		// its game under way: the one in hand, paused, or the one kept; else a new one (practice: Start the first time
+		// in the session, Resume after)
 		if (!(G.S.phase === 'paused' && G.S.practice === practice) && !restoreGame(practice)) {
 			G.newGame(practice);
 		}
@@ -117,7 +121,7 @@ export function act(what) {
 		sfx.resume();
 		startMusic();
 	} else if (what === 'home') {
-		// a paused game stays saved: Next, then its kind (Challenge or Practice), then Resume, brings it back
+		// a paused game stays kept: Next, then its kind (Challenge or Practice), then Resume, brings it back
 		if (G.S.phase === 'paused') {
 			persistGame();
 		}
@@ -251,8 +255,11 @@ export function pause() {
 // ---------- saving ----------
 
 const KEY_STATS = `${APP_STATE} • stats`;
-// a saved game, one for each kind (the challenge's key the one from before practice came in)
+// the saved challenge (and practice's key, from when it was saved too: cleared)
 const keyGame = (practice) => `${APP_STATE} • ${practice ? 'practice' : 'game'}`;
+
+// practice, held for the session only: nothing in it is worth a reload
+let practiceSnap = null;
 
 const store = {
 	get: (key) => {
@@ -283,23 +290,25 @@ const saveStats = () => store.set(KEY_STATS, ss.stats);
 export function persistGame() {
 	const snap = G.snapshot();
 
-	if (snap) {
-		store.set(keyGame(snap.practice), snap);
+	if (snap?.practice) {
+		practiceSnap = snap;
+	} else if (snap) {
+		store.set(keyGame(false), snap);
 	}
 }
 
-const clearGame = (practice) => store.remove(keyGame(practice));
+const clearGame = (practice) => (practice ? (practiceSnap = null) : store.remove(keyGame(false)));
 
-// the saved game of a kind back, paused; false for none
+// the kept game of a kind back, paused; false for none
 function restoreGame(practice) {
-	const snap = store.get(keyGame(practice));
+	const snap = practice ? practiceSnap : store.get(keyGame(false));
 
 	if (!(snap?.round > 0)) {
 		return false;
 	}
 
 	try {
-		// (the kind is the key's, for a game saved before practice came in)
+		// (the kind is the one asked for, for a challenge saved before practice came in)
 		G.restore({ ...snap, practice });
 		return true;
 	} catch {
@@ -308,9 +317,10 @@ function restoreGame(practice) {
 	}
 }
 
-// on the first load: the stats (the saved games wait for their kind to be picked on the launcher)
+// on the first load: the stats (the saved challenge waits for Challenge to be picked on the launcher)
 export function load() {
 	ss.stats = { ...ss.stats, ...store.get(KEY_STATS) };
+	store.remove(keyGame(true));
 	sync();
 
 	if (import.meta.env.DEV) {

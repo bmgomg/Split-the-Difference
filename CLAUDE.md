@@ -18,8 +18,10 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   the mix is pressed ("Nice!"); a wrong press costs nothing, the pass going on. Left out of the stats (games, best). Its
   page: "Practice" in the HUD's place, and in the stars' place, the colors, named, with their pigments, as on the
   launcher; ready, "No rush: the colors go round until you press their mix." (new players start here, knowing nothing of stars) in place of the stars' rules.
-- Each kind keeps its own saved game. Picking a kind on the launcher opens the game page on its saved game, paused
-  (Resume), or on a new one, ready (Start): no Resume on the launcher (the designer's call).
+- Each kind keeps its own game: the challenge saved, practice held for the session only (nothing in it is worth a
+  reload; the designer's call). Picking a kind on the launcher opens the game page on its kept game, paused (Resume),
+  or on a new one, ready (Start): no Resume on the launcher (the designer's call). So Practice says Start the first time
+  in a session, and Resume after, even with a challenge played in between.
 - A new game (Challenge, Practice, New game or Play again, which play the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved
   there from Home, to be read at the moment they matter; the designer's call); Start begins the first round, and the
   music. Resume needs no Start.
@@ -46,7 +48,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   showing. Holding the button `HOLD_MS` (0.6 s) in a round pauses too, the rainbow ring filling round the rim (shown
   once the hold outlasts a tap). The press that starts it counts as it lands (a win, or a wrong press and its star), so a
   hold can't dodge a wrong press: between rounds (the win's moment, the next round's opening look) it costs nothing.
-  While a round is on, a note at the foot of the game page says so: "Hold the button to pause" (the way to the button's menu). The game is saved on each round, on a pause and as the page goes; after a reload, picking its kind brings it back.
+  While a round is on, a note at the foot of the game page says so: "Hold the button to pause" (the way to the button's menu). The game is kept on each round, on a pause and as the page goes; after a reload, picking Challenge brings it back.
 
 ## The button
 
@@ -62,9 +64,11 @@ a press within `ROTATE_GRACE_MS` of a change means the words before. What it say
   and is said for a whole turn, to flip back).
 - The launcher: Challenge · Practice · Home. A line of words too wide for the face (Challenge) shrinks to fit (`fit`).
 - The game: ready, Start · Home · Reset stats (only once there are stats, and not in practice, last, a 2 s aside, and asking first: a press
-  turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume (in a challenge, its
+  turns it to Sure? for a whole turn, a second press resets; the designer's call); paused, Resume (its
   round and score under it) · Home · New game (Home right after Resume, so a press meant for Resume landing late
-  goes Home, the game still saved, not to a new game; Home → Next → its kind → Resume brings it back); over (a challenge only), Play again · Home (the designer's calls).
+  goes Home, the game still saved, not to a new game; Home → Next → its kind → Resume brings it back), but in practice
+  just Resume · Home, and below the button its ready line, not "Paused" (nothing to count, nothing to start over; the
+  designer's call); over (a challenge only), Play again · Home (the designer's calls).
 
 Its face rolls round once as the pages push, the way they go, and spins its halves in each round; a wrong press shakes
 it and crosses the center; a win swells it, with a ring off the center. The center's color lights the page round it.

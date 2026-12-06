@@ -75,7 +75,8 @@
 				<b style="color: {COLOR[g.answer]}">{NAME[g.answer]}</b>
 			</div>
 		</div>
-	{:else if g.phase === 'ready'}
+	{:else if g.phase === 'ready' || (g.practice && g.phase === 'paused')}
+		<!-- (practice, waiting for Start or Resume, looks the same either way: no "Paused") -->
 		<!-- where the hint will be, below the room for the words on each event -->
 		<div class="say"></div>
 		<div class="end" in:rise>

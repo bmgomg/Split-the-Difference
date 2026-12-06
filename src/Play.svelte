@@ -81,7 +81,7 @@
 		<div class="end" in:rise>
 			{#if g.practice}
 				<p class="rules">
-					<span class="nw">No stars, no rush: the colors go round</span>
+					<span class="nw">No rush: the colors go round</span>
 					<span class="nw">until you press their mix.</span>
 				</p>
 			{:else}

@@ -17,7 +17,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   chill (the designer's call): no stars, no rounds counted, no streak, no score, never over. The passes go round until
   the mix is pressed ("Nice!"); a wrong press costs nothing, the pass going on. Left out of the stats (games, best). Its
   page: "Practice" in the HUD's place, and in the stars' place, the colors, named, with their pigments, as on the
-  launcher; ready, "No stars, no rush: the colors go round until you press their mix." in place of the stars' rules.
+  launcher; ready, "No rush: the colors go round until you press their mix." (new players start here, knowing nothing of stars) in place of the stars' rules.
 - Each kind keeps its own saved game. Picking a kind on the launcher opens the game page on its saved game, paused
   (Resume), or on a new one, ready (Start): no Resume on the launcher (the designer's call).
 - A new game (Challenge, Practice, New game or Play again, which play the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved

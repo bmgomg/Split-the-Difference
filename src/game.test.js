@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import * as G from './game';
 
 const { S } = G;
+const STREAK_ROUNDS = G.STREAK_FROM + 2;
 
 // runs the game on in small steps
 const run = (seconds, step = 0.05) => {
@@ -180,6 +181,33 @@ describe('practice', () => {
 		expect(S.timer).toBe(G.INTRO);
 		until(() => S.phase === 'cycle');
 		expect(G.hidden()).toBe(false);
+	});
+
+	it('has no stars to lose: the passes go round until the mix is pressed', () => {
+		until(() => S.pass === 6);
+		expect(S.phase).toBe('cycle');
+		expect(S.chances).toBe(G.STARS);
+		expect(events.some((e) => e[0] === 'lost' || e[0] === 'lose')).toBe(false);
+		until(() => G.current() === S.answer && S.grace <= 0);
+		expect(G.press()).toBe('hit');
+	});
+
+	it('lets a wrong press go: no star taken, the pass going on', () => {
+		for (let i = 0; i < 6; i++) {
+			until(() => S.phase === 'cycle' && G.current() !== S.answer && S.grace <= 0);
+			const { pass, idx } = S;
+			expect(G.press()).toBe('wrong');
+			expect([S.pass, S.idx, S.chances]).toEqual([pass, idx, G.STARS]);
+			until(() => S.idx !== idx);
+		}
+
+		expect(S.phase).toBe('cycle');
+	});
+
+	it('keeps no streak', () => {
+		winTo(STREAK_ROUNDS);
+		expect(S.streak).toBe(0);
+		expect(S.bonus).toBe(0);
 	});
 
 	it('speeds up no further than the last training round', () => {

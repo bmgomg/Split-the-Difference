@@ -16,13 +16,9 @@
 </script>
 
 <div class="top" style="height: {BUTTON_TOP}px;">
-	<!-- practice keeps no score: its name in the HUD's place, and the round under it -->
+	<!-- practice counts nothing: its name in the HUD's place -->
 	{#if g.practice}
-		<div class="mode">
-			<span>Practice</span>
-			<!-- (before the first round, kept, unseen, so the name doesn't shift as it starts) -->
-			<span class="label" class:unseen={!g.round}>Round {g.round || 1}</span>
-		</div>
+		<div class="mode">Practice</div>
 	{:else}
 		<div class="hud">
 			<div class="stat">
@@ -42,15 +38,27 @@
 		</div>
 	{/if}
 
-	<div class="stake" class:hidden={over || g.phase === 'reveal'}>
-		<Stars />
-	</div>
+	<!-- practice has no stars at stake: in their place, the colors, named, with their pigments, as on the launcher -->
+	{#if g.practice}
+		<div class="strip">
+			{#each COLORS as c (c)}
+				<div class="color">
+					<Swatch color={c} size={28} dots />
+					<span>{NAME[c]}</span>
+				</div>
+			{/each}
+		</div>
+	{:else}
+		<div class="stake" class:hidden={over || g.phase === 'reveal'}>
+			<Stars />
+		</div>
+	{/if}
 </div>
 
-<div class="bottom" class:practice={g.practice} style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
+<div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	{#if over}
 		<div class="end" in:rise={{ dy: 20, duration: 400 }}>
-			<div class="big">{g.practice ? 'Out of stars' : 'Game over'}</div>
+			<div class="big">Game over</div>
 			<div class="line">
 				{g.rounds}
 				{g.rounds === 1 ? 'round' : 'rounds'} · <span class="gold">★</span>
@@ -68,19 +76,23 @@
 			</div>
 		</div>
 	{:else if g.phase === 'ready'}
-		<!-- where the hint will be, below the room for the words on each event (in practice, higher, clear of the
-		     colors at the foot) -->
-		{#if !g.practice}
-			<div class="say"></div>
-		{/if}
+		<!-- where the hint will be, below the room for the words on each event -->
+		<div class="say"></div>
 		<div class="end" in:rise>
-			<p class="rules">
-				<span class="nw">
-					First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>,
-				</span>
-				<span class="nw">fourth none. A wrong press costs a star.</span>
-				<span class="nw">Miss the fourth time, and it’s over.</span>
-			</p>
+			{#if g.practice}
+				<p class="rules">
+					<span class="nw">No stars, no rush: the colors go round</span>
+					<span class="nw">until you press their mix.</span>
+				</p>
+			{:else}
+				<p class="rules">
+					<span class="nw">
+						First time round <span class="gold">★★★</span>, second <span class="gold">★★</span>, third <span class="gold">★</span>,
+					</span>
+					<span class="nw">fourth none. A wrong press costs a star.</span>
+					<span class="nw">Miss the fourth time, and it’s over.</span>
+				</p>
+			{/if}
 		</div>
 	{:else if g.phase === 'paused'}
 		<div class="end" in:rise>
@@ -110,18 +122,6 @@
 		<!-- the button is the game while a round is on: the way to its menu (Resume · Home) is to pause, holding it
 		     (or switching away) -->
 		<div class="note">Hold the button to pause</div>
-	{/if}
-
-	<!-- practice: the colors, named, with their pigments, always at hand at the foot of the page, as on the launcher -->
-	{#if g.practice}
-		<div class="strip">
-			{#each COLORS as c (c)}
-				<div class="color">
-					<Swatch color={c} size={24} dots />
-					<span>{NAME[c]}</span>
-				</div>
-			{/each}
-		</div>
 	{/if}
 </div>
 
@@ -162,20 +162,18 @@
 		color: var(--ink);
 	}
 
-	/* at the foot of the page, as the launcher's credit */
+	/* (as tall as the stars, in their place) */
 	.strip {
-		position: absolute;
-		bottom: 36px;
 		display: grid;
-		grid-template-columns: repeat(7, 50px);
+		grid-template-columns: repeat(7, 54px);
 	}
 
 	.color {
 		display: grid;
 		justify-items: center;
-		gap: 4px;
+		gap: 5px;
 		font-family: RC;
-		font-size: 12px;
+		font-size: 13px;
 		letter-spacing: 0.03em;
 		color: var(--dim);
 	}
@@ -187,10 +185,6 @@
 		font-size: 14px;
 		letter-spacing: 0.06em;
 		color: #ece9e380;
-	}
-
-	.unseen {
-		visibility: hidden;
 	}
 
 	.stat {
@@ -231,24 +225,6 @@
 	.bottom {
 		align-content: start;
 		padding-top: 38px;
-	}
-
-	/* practice: the words higher, the pause note right under the hint, so the colors at the foot have room */
-	.bottom.practice {
-		padding-top: 24px;
-	}
-
-	.practice .hint {
-		margin-top: 14px;
-	}
-
-	.practice .note {
-		position: static;
-		margin-top: 12px;
-	}
-
-	.practice .strip {
-		bottom: 18px;
 	}
 
 	.say {

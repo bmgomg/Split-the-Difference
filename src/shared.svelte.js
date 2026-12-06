@@ -61,13 +61,14 @@ export const labels = () => {
 
 	// (Home right after Resume: a press meant for Resume landing late goes Home, the game still saved, not to a new one)
 	if (phase === 'paused') {
-		// (practice keeps no score)
-		const sub = practice ? `round ${ss.g.round}` : `round ${ss.g.round} · ${ss.g.score} ★`;
+		// (practice counts no rounds, and keeps no score)
+		const sub = practice ? undefined : `round ${ss.g.round} · ${ss.g.score} ★`;
 		return [{ text: 'Resume', sub, act: 'resume' }, HOME, { text: 'New game', act: 'new' }];
 	}
 
 	if (phase === 'over') {
-		return [practice ? { text: 'Practice more', act: 'practice' } : { text: 'Play again', act: 'challenge' }, HOME];
+		// (only a challenge ends)
+		return [{ text: 'Play again', act: 'challenge' }, HOME];
 	}
 
 	return null;
@@ -164,8 +165,8 @@ G.setHooks({
 	hit: (stars, bonus) => {
 		ss.hitId++;
 		sfx.hit(stars, bonus);
-		// (the streak's count is the hint's, below)
-		say(bonus ? `Perfect! +${bonus}★` : HIT_WORDS[stars], 'hit');
+		// (the streak's count is the hint's, below; practice has no stars to count)
+		say(G.S.practice ? 'Nice!' : bonus ? `Perfect! +${bonus}★` : HIT_WORDS[stars], 'hit');
 	},
 	wrong: () => {
 		ss.wrongId++;

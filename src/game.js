@@ -104,7 +104,8 @@ export const S = {
 	bonus: 0,
 	// the intro's length, for the ring that counts it
 	introLen: INTRO,
-	// a practice game: training rounds only, not counted in the stats
+	// a practice game: training rounds only, and chill: no stars to lose, the passes going round until the mix is
+	// pressed, never over; not counted in the stats
 	practice: false
 };
 
@@ -266,7 +267,12 @@ function endShow() {
 		return;
 	}
 
-	// the pass is over
+	// the pass is over: in practice, just another (a press within the grace of an answer last in the pass still wins)
+	if (S.practice) {
+		newPass();
+		return;
+	}
+
 	S.chances--;
 
 	if (S.chances < 0) {
@@ -305,6 +311,13 @@ export function press() {
 	}
 
 	const color = current();
+
+	// in practice a wrong press costs nothing, and the pass goes on
+	if (S.practice) {
+		emit('wrong', color, S.chances);
+		return 'wrong';
+	}
+
 	S.chances--;
 	emit('wrong', color, S.chances);
 
@@ -321,7 +334,8 @@ export function press() {
 }
 
 function win(stars) {
-	S.streak = stars === STARS ? S.streak + 1 : 0;
+	// (practice keeps no streak)
+	S.streak = stars === STARS && !S.practice ? S.streak + 1 : 0;
 	S.bonus = STREAK_FROM > 0 && S.streak >= STREAK_FROM ? 1 : 0;
 	S.results.push(stars);
 	S.score += stars + S.bonus;

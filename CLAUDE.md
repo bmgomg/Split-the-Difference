@@ -15,7 +15,8 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 - Two kinds of game, picked on the launcher: Challenge, the game below, and Practice (`S.practice`), training rounds
   only: the dots throughout, the halves never hidden, the pace no faster than the last training round's; it ends the
   same way, "Out of stars", but keeps no score: left out of the stats (games, best), and "Practice", the round under it, in the HUD's place
-  above the stars (the designer's call).
+  above the stars (the designer's call). At the foot of its page, always, the colors, named, with their pigments, as on the
+  launcher (the stars' rules sit higher there, clear of them; the designer's call).
 - Each kind keeps its own saved game. Picking a kind on the launcher opens the game page on its saved game, paused
   (Resume), or on a new one, ready (Start): no Resume on the launcher (the designer's call).
 - A new game (Challenge, Practice, New game, Play again or Practice more, which play the same kind) waits, ready, the button saying Start (then Home, in turn), the stars' rules below it (moved

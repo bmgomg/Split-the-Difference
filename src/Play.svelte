@@ -1,9 +1,10 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY } from './const';
-	import { COLOR, NAME, STREAK_FROM } from './game';
+	import { COLOR, COLORS, NAME, STREAK_FROM } from './game';
 	import { ss } from './shared.svelte';
 	import Roller from './Roller.svelte';
 	import Stars from './Stars.svelte';
+	import Swatch from './Swatch.svelte';
 	import { rise } from './utils';
 
 	// The game page: above the button, the round, the score and the best, and the stars at stake; below it, before the
@@ -67,8 +68,11 @@
 			</div>
 		</div>
 	{:else if g.phase === 'ready'}
-		<!-- where the hint will be, below the room for the words on each event -->
-		<div class="say"></div>
+		<!-- where the hint will be, below the room for the words on each event (in practice, higher, clear of the
+		     colors at the foot) -->
+		{#if !g.practice}
+			<div class="say"></div>
+		{/if}
 		<div class="end" in:rise>
 			<p class="rules">
 				<span class="nw">
@@ -106,6 +110,18 @@
 		<!-- the button is the game while a round is on: the way to its menu (Resume · Home) is to pause, holding it
 		     (or switching away) -->
 		<div class="note">Hold the button to pause</div>
+	{/if}
+
+	<!-- practice: the colors, named, with their pigments, always at hand at the foot of the page, as on the launcher -->
+	{#if g.practice}
+		<div class="strip">
+			{#each COLORS as c (c)}
+				<div class="color">
+					<Swatch color={c} size={24} dots />
+					<span>{NAME[c]}</span>
+				</div>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -147,6 +163,23 @@
 	}
 
 	/* at the foot of the page, as the launcher's credit */
+	.strip {
+		position: absolute;
+		bottom: 36px;
+		display: grid;
+		grid-template-columns: repeat(7, 50px);
+	}
+
+	.color {
+		display: grid;
+		justify-items: center;
+		gap: 4px;
+		font-family: RC;
+		font-size: 12px;
+		letter-spacing: 0.03em;
+		color: var(--dim);
+	}
+
 	.note {
 		position: absolute;
 		bottom: 12px;

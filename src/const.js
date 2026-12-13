@@ -30,4 +30,4 @@ export const HOLD_SHOW_MS = 120;
 
 // How a clear part looks on the button: 'checker', as in Mixed Results (transparency's checkerboard), or 'glass', the
 // button's own dark face showing through
-export const CLEAR_LOOK = 'checker';
+export const CLEAR_LOOK = 'glass';

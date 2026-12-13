@@ -1,9 +1,10 @@
 // The rules, a plain module (no DOM, no Svelte): state S, update(dt), press(), and the events through setHooks.
 //
 // Three parts split the button, each a pigment, red, yellow or blue, or clear (none). They mix by proportion, after
-// Mixed Results: not all three the same, not one of each, and no more than one clear, which leaves twelve mixes, one
-// for each hue of the RYB color wheel: two of a pigment and a clear make the pigment, two pigments and a clear the
-// color halfway between them, two of one pigment and one of another the color a third of the way.
+// Mixed Results: not one of each, and at least two pigments (no one-color mixes: not all three the same, nor two of
+// one and a clear), which leaves nine mixes, one for each hue of the RYB color wheel but the pigments' own: two
+// pigments and a clear make the color halfway between them, two of one pigment and one of another the color a third
+// of the way. The pigments' own hues still take turns in the center, among the others.
 //
 // A round: three parts split the button, their mix is the answer, and five hues in a row round the wheel, the answer
 // somewhere among them, take turns in the button's center, a pass showing each once, in a new order each pass. Pressing
@@ -19,7 +20,8 @@ export const BLUE = 'b';
 export const CLEAR = 'c';
 export const PARTS = [RED, YELLOW, BLUE, CLEAR];
 
-// The colors: the twelve hues of the wheel, 1 to 12, red round to red-purple (0 is none), each with its one recipe.
+// The colors: the twelve hues of the wheel, 1 to 12, red round to red-purple (0 is none), each mix with its one
+// recipe (the pigments' own hues are none).
 export const COLORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export const COLOR = {
 	1: '#ff2a1a',
@@ -50,30 +52,26 @@ export const NAME = {
 	12: 'red-purple'
 };
 export const RECIPE = {
-	1: 'rrc',
 	2: 'rry',
 	3: 'ryc',
 	4: 'ryy',
-	5: 'yyc',
 	6: 'yyb',
 	7: 'ybc',
 	8: 'ybb',
-	9: 'bbc',
 	10: 'rbb',
 	11: 'rbc',
 	12: 'rrb'
 };
+// the hues three parts can make: the answers
+export const MIXES = COLORS.filter((c) => RECIPE[c]);
 // a pigment's own hue (clear has none)
 export const HUE = { r: 1, y: 5, b: 9, c: 0 };
 
 // the parts in their order, red, yellow, blue, clear
 const sorted = (parts) => [...parts].sort((p, q) => PARTS.indexOf(p) - PARTS.indexOf(q)).join('');
 
-// the hue three parts make, 0 if they make none (all three the same, one of each, or two clears)
+// the hue three parts make, 0 if they make none (one of each, or fewer than two pigments)
 export const mix = (parts) => +(COLORS.find((c) => RECIPE[c] === sorted(parts)) ?? 0);
-
-// how far apart two hues are, round the wheel
-export const apart = (c, d) => Math.min((c - d + 12) % 12, (d - c + 12) % 12);
 
 // The hues taking turns: PASS of them in a row round the wheel, the answer among them, at its place `at` (0 for the
 // first). Not always in the middle, or a pass seen whole would give it away; the same all round, or passes compared
@@ -216,7 +214,7 @@ export function start() {
 
 function startRound() {
 	// not the last round's answer again (each hue has the one recipe, so not its parts either)
-	const answer = pick(COLORS.filter((c) => c !== S.answer));
+	const answer = pick(MIXES.filter((c) => c !== S.answer));
 	const parts = shuffle([...RECIPE[answer]]);
 
 	S.round++;

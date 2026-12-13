@@ -1,13 +1,12 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY } from './const';
-	import { COLORS, mix } from './game';
+	import { MIXES, mix } from './game';
 	import Swatch from './Swatch.svelte';
 
-	// The launcher, between Home and the game: the colors, round the wheel, and their recipes above the button, how
+	// The launcher, between Home and the game: the colors (the nine mixes), round the wheel, and their recipes above the button, how
 	// parts mix below it, the music's credit at the foot. The button says Challenge, Practice and Home in turn.
 
-	const MIXES = [
-		{ parts: ['r', 'r', 'c'], text: 'clear adds nothing' },
+	const EXAMPLES = [
 		{ parts: ['r', 'y', 'c'], text: 'two pigments meet halfway' },
 		// the rule that matters most, and surprises most: it stands out (the designer's call)
 		{ parts: ['r', 'r', 'y'], text: 'two parts pull it their way', key: true }
@@ -23,21 +22,21 @@
 {/snippet}
 
 <div class="top" style="height: {BUTTON_TOP}px;">
-	<div class="heading">The colors</div>
+	<div class="heading">The mixes</div>
 	<div class="colors">
-		{#each COLORS as c (c)}
-			<Swatch color={c} size={28} dots />
+		{#each MIXES as c (c)}
+			<Swatch color={c} size={32} dots />
 		{/each}
 	</div>
 	<p class="intro">
-		Each is three parts: <b class="r">red</b>, <b class="y">yellow</b>, <b class="b">blue</b>, or <b class="c">clear</b>.
+		Each mix is three parts: <b class="r">red</b>, <b class="y">yellow</b>, <b class="b">blue</b>, or <b class="c">clear</b>.
 	</p>
 </div>
 
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	<div class="heading">Mixing</div>
 	<div class="mixes">
-		{#each MIXES as { parts, text, key } (text)}
+		{#each EXAMPLES as { parts, text, key } (text)}
 			<div class="sum">
 				{#each parts as p, i (i)}
 					{#if i}{@render plus()}{/if}
@@ -82,7 +81,7 @@
 
 	.colors {
 		display: grid;
-		grid-template-columns: repeat(12, 35px);
+		grid-template-columns: repeat(9, 44px);
 		justify-items: center;
 	}
 

@@ -2,7 +2,7 @@
 	import { COLOR, HUE, RECIPE } from './game';
 
 	// A color as a glossy disc (or a part: a pigment, or clear, a checkerboard), and below it, if asked, its recipe:
-	// three dots, its parts.
+	// three dots, its parts (a pigment's own hue, a mix of none, none).
 	const { color = 0, part = '', size = 40, dots = false } = $props();
 
 	const fill = $derived(part ? COLOR[HUE[part]] : COLOR[color]);
@@ -14,7 +14,7 @@
 
 <div class="swatch">
 	{@render disc(part, fill, size, 'disc')}
-	{#if dots && color}
+	{#if dots && RECIPE[color]}
 		<div class="dots">
 			{#each RECIPE[color] as p, i (i)}
 				{@render disc(p, COLOR[HUE[p]], 6, 'dot')}

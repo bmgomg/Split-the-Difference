@@ -53,7 +53,7 @@ describe('a new game', () => {
 });
 
 describe('a round', () => {
-	it('makes twelve mixes, one for each hue, of three parts: not all the same, not one of each, one clear at most', () => {
+	it('makes nine mixes, one for each hue but the pigments’ own, of two pigments or three, not one of each', () => {
 		const sets = new Set();
 
 		for (const p of G.PARTS) {
@@ -61,9 +61,8 @@ describe('a round', () => {
 				for (const r of G.PARTS) {
 					const parts = [p, q, r];
 					const clears = parts.filter((x) => x === G.CLEAR).length;
-					const allSame = p === q && q === r;
-					const oneOfEach = ['r', 'y', 'b'].every((x) => parts.includes(x));
-					const ok = !allSame && !oneOfEach && clears <= 1;
+					const pigments = new Set(parts.filter((x) => x !== G.CLEAR)).size;
+					const ok = pigments === 2 && clears <= 1;
 
 					expect(G.mix(parts) > 0).toBe(ok);
 
@@ -74,18 +73,19 @@ describe('a round', () => {
 			}
 		}
 
-		expect([...sets].sort((x, y) => x - y)).toEqual(G.COLORS);
+		expect([...sets].sort((x, y) => x - y)).toEqual(G.MIXES);
+		expect(G.MIXES).toEqual(G.COLORS.filter((c) => ![G.HUE.r, G.HUE.y, G.HUE.b].includes(c)));
 	});
 
 	it('mixes by proportion, round the wheel', () => {
 		const at = (name) => +Object.keys(G.NAME).find((c) => G.NAME[c] === name);
-		expect(G.mix(['r', 'r', 'c'])).toBe(at('red'));
+		expect(G.mix(['r', 'r', 'c'])).toBe(0);
+		expect(G.mix(['r', 'r', 'r'])).toBe(0);
+		expect(G.mix(['r', 'y', 'b'])).toBe(0);
 		expect(G.mix(['y', 'c', 'r'])).toBe(at('orange'));
 		expect(G.mix(['r', 'y', 'r'])).toBe(at('red-orange'));
 		expect(G.mix(['b', 'r', 'r'])).toBe(at('red-purple'));
 		expect(G.mix(['b', 'r', 'b'])).toBe(at('blue-purple'));
-		expect(G.apart(1, 12)).toBe(1);
-		expect(G.apart(2, 11)).toBe(3);
 	});
 
 	it('picks three parts that mix, never the last answer again', () => {
@@ -108,8 +108,7 @@ describe('a round', () => {
 		expect(S.order).toHaveLength(5);
 		expect(new Set(S.order).size).toBe(5);
 		expect(S.order).toContain(S.answer);
-		const [first] = S.choices;
-		expect([...S.order].sort((c, d) => G.apart(first, c) - G.apart(first, d))).toEqual(S.choices);
+		expect(new Set(S.order)).toEqual(new Set(S.choices));
 		expect(S.choices.every((c, i) => !i || (c - S.choices[i - 1] + 12) % 12 === 1)).toBe(true);
 		expect(S.order[0]).not.toBe(S.answer);
 	});
@@ -130,8 +129,9 @@ describe('a round', () => {
 	});
 
 	it('wraps round the wheel', () => {
-		expect(G.choices(1, 2)).toEqual([11, 12, 1, 2, 3]);
+		expect(G.choices(2, 2)).toEqual([12, 1, 2, 3, 4]);
 		expect(G.choices(12, 0)).toEqual([12, 1, 2, 3, 4]);
+		expect(G.choices(6, 4)).toEqual([2, 3, 4, 5, 6]);
 	});
 
 	it('gives 3 stars for the first pass', () => {

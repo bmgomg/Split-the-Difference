@@ -13,14 +13,16 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 - The three-color variant (branch `three`; master keeps the two-color XOR game). Three parts split the button, each a
   pigment (red `r`, yellow `y`, blue `b`) or clear (`c`, drawn as a checkerboard, as in Mixed Results; `CLEAR_LOOK` in
   `const.js` switches to 'glass', the dark face showing through). They mix by proportion, after Mixed Results: never
-  all three the same, never one of each, no more than one clear. That leaves twelve mixes, one recipe for each hue of
-  the RYB wheel (`COLORS` 1–12, red round to red-purple, `RECIPE`): two of a pigment and a clear make the pigment, two
-  pigments and a clear the color halfway, two of one and one of another the color a third of the way (red-orange).
+  one of each, and no one-color mixes (all three the same, or two of one and a clear). That leaves nine mixes
+  (`MIXES`), one recipe (`RECIPE`) for each hue of the RYB wheel (`COLORS` 1–12, red round to red-purple) but the
+  pigments' own: two pigments and a clear make the color halfway, two of one and one of another the color a third of
+  the way (red-orange). Red, yellow and blue are never the answer, but take turns in the center among the others; the
+  launcher's and practice's rows of colors show the nine mixes only.
 - Two kinds of game, picked on the launcher: Challenge, the game below, and Practice (`S.practice`), training rounds
   only (the hint's rule throughout, the parts never hidden, the pace no faster than the last training round's), and totally
   chill (the designer's call): no stars, no rounds counted, no streak, no score, never over. The passes go round until
   the mix is pressed ("Nice!"); a wrong press costs nothing, the pass going on. Left out of the stats (games, best). Its
-  page: "Practice" in the HUD's place, and in the stars' place, the twelve colors round the wheel, with their recipes
+  page: "Practice" in the HUD's place, and in the stars' place, the nine mixes round the wheel, with their recipes
   as dots, as on the launcher; ready, "No rush: the colors go round until you press their mix." (new players start here, knowing nothing of stars) in place of the stars' rules.
 - Each kind keeps its own game: the challenge saved, practice held for the session only (nothing in it is worth a
   reload; the designer's call). Picking a kind on the launcher opens the game page on its kept game, paused (Resume),
@@ -84,8 +86,8 @@ it and crosses the center; a win swells it, with a ring off the center. The cent
   `resume`, `snapshot`, `restore`, the events through `setHooks`. Tested in `src/game.test.js` (`npm test`).
 - `src/shared.svelte.js`: the store `ss`, `sync()` copying what the page shows from `S` every frame, the pages, the
   button's labels and acts, stats (games, best), saving. In dev, `window.G` and `window.ss`.
-- `src/routes/+page.svelte`: the frame loop, scaling, pausing on leaving; `Home.svelte`, `Launcher.svelte` (the twelve
-  colors with their recipes, three mixes, the music's credit), `Play.svelte` (round, score, best, the stars, a word on each
+- `src/routes/+page.svelte`: the frame loop, scaling, pausing on leaving; `Home.svelte`, `Launcher.svelte` (the nine
+  mixes with their recipes, three mixes, the music's credit), `Play.svelte` (round, score, best, the stars, a word on each
   event, the end), `Stars.svelte`, `Swatch.svelte`, `Roller.svelte` and
   `Roller Digit.svelte` (Floor's rolling digits, for the round, the score and the best), `Splash.svelte` (the studio's mark; nothing to press).
 - `src/sfx.js`: the effects, synthesized with Web Audio. Each color has a note (C major pentatonic, rising round the

@@ -1,6 +1,6 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY } from './const';
-	import { COLOR, COLORS, HUE, NAME, RECIPE, STREAK_FROM } from './game';
+	import { COLOR, HUE, MIXES, NAME, RECIPE, STREAK_FROM } from './game';
 	import { ss } from './shared.svelte';
 	import Roller from './Roller.svelte';
 	import Stars from './Stars.svelte';
@@ -42,12 +42,12 @@
 		</div>
 	{/if}
 
-	<!-- practice has no stars at stake: in their place, the colors, round the wheel, with their recipes, as on the
+	<!-- practice has no stars at stake: in their place, the colors (the nine mixes), round the wheel, with their recipes, as on the
 	     launcher -->
 	{#if g.practice}
 		<div class="strip">
-			{#each COLORS as c (c)}
-				<Swatch color={c} size={26} dots />
+			{#each MIXES as c (c)}
+				<Swatch color={c} size={30} dots />
 			{/each}
 		</div>
 	{:else}
@@ -170,7 +170,7 @@
 	/* (as tall as the stars, in their place) */
 	.strip {
 		display: grid;
-		grid-template-columns: repeat(12, 35px);
+		grid-template-columns: repeat(9, 44px);
 		justify-items: center;
 	}
 

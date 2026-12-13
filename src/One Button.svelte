@@ -500,7 +500,7 @@
 	.halo {
 		margin: -34px;
 		border-radius: 50%;
-		background: conic-gradient(#ff2a1a, #ff8f1a, #ffe600, #6fc24a, #21ad9c, #4d8ef0, #b54fd0, #e83a8e, #ff2a1a);
+		background: conic-gradient(#ff2a1a, #ff9922, #ffe600, #01c285, #01adc1, #4d8ef0, #c647c0, #ed2e81, #ff2a1a);
 		filter: blur(34px);
 		opacity: 0.3;
 		animation: turn 24s linear infinite;

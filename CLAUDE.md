@@ -14,7 +14,8 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
   pigment (red `r`, yellow `y`, blue `b`) or clear (`c`, drawn as a checkerboard, as in Mixed Results; `CLEAR_LOOK` in
   `const.js` switches to 'glass', the dark face showing through). They mix by proportion, after Mixed Results: never
   one of each, and no one-color mixes (all three the same, or two of one and a clear). That leaves nine mixes
-  (`MIXES`), one recipe (`RECIPE`) for each hue of the RYB wheel (`COLORS` 1–12, red round to red-purple) but the
+  (`MIXES`), one recipe (`RECIPE`) for each hue of the RYB wheel (`COLORS` 1–12, red round to red-purple, spaced evenly to the eye, in OKLab, between each two pigments, which stay
+  put; red to yellow is perceptually the shortest third, so its steps are a little smaller) but the
   pigments' own: two pigments and a clear make the color halfway, two of one and one of another the color a third of
   the way (red-orange). Red, yellow and blue are never the answer, but take turns in the center among the others; the
   launcher's and practice's rows of colors show the nine mixes only.

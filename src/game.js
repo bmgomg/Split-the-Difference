@@ -21,21 +21,22 @@ export const CLEAR = 'c';
 export const PARTS = [RED, YELLOW, BLUE, CLEAR];
 
 // The colors: the twelve hues of the wheel, 1 to 12, red round to red-purple (0 is none), each mix with its one
-// recipe (the pigments' own hues are none).
+// recipe (the pigments' own hues are none). Spaced evenly to the eye (in OKLab) between each two pigments, which are
+// fixed: the steps from red to yellow, the shortest way round, come out a little smaller than the others.
 export const COLORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export const COLOR = {
 	1: '#ff2a1a',
-	2: '#ff5e14',
-	3: '#ff8f1a',
-	4: '#ffbb12',
+	2: '#ff6c05',
+	3: '#ff9922',
+	4: '#ffc139',
 	5: '#ffe600',
-	6: '#bfdc2a',
-	7: '#6fc24a',
-	8: '#21ad9c',
+	6: '#a0cf37',
+	7: '#01c285',
+	8: '#01adc1',
 	9: '#4d8ef0',
-	10: '#7766e6',
-	11: '#b54fd0',
-	12: '#e83a8e'
+	10: '#9568eb',
+	11: '#c647c0',
+	12: '#ed2e81'
 };
 export const NAME = {
 	1: 'red',

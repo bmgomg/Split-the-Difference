@@ -520,7 +520,7 @@
 	.halo {
 		margin: -34px;
 		border-radius: 50%;
-		background: conic-gradient(#ff2a1a, #ff8a1a, #ffe600, #7fc24a, #4d8ef0, #b54fd0, #86583a, #ff2a1a);
+		background: conic-gradient(#ff2a1a, #ff9922, #ffe600, #02c386, #4d8ef0, #c647c0, #86583a, #ff2a1a);
 		filter: blur(34px);
 		opacity: 0.3;
 		animation: turn 24s linear infinite;

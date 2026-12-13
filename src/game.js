@@ -17,7 +17,8 @@ export const PIGMENTS = [RED, YELLOW, BLUE];
 
 // the rainbow's order, then umber
 export const COLORS = [4, 6, 2, 3, 1, 5, 7];
-export const COLOR = { 1: '#4d8ef0', 2: '#ffe600', 3: '#7fc24a', 4: '#ff2a1a', 5: '#b54fd0', 6: '#ff8a1a', 7: '#86583a' };
+// (red, yellow and blue as they are; orange, green and purple halfway between them to the eye, in OKLab)
+export const COLOR = { 1: '#4d8ef0', 2: '#ffe600', 3: '#02c386', 4: '#ff2a1a', 5: '#c647c0', 6: '#ff9922', 7: '#86583a' };
 export const NAME = { 1: 'blue', 2: 'yellow', 3: 'green', 4: 'red', 5: 'purple', 6: 'orange', 7: 'umber' };
 
 export const STARS = 3;

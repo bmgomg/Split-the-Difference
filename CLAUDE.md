@@ -1,9 +1,11 @@
-# Pigment of Imagination
+# Split the Difference
 
 _One button. That’s all there is._ (the tagline, the theme said outright, above the button on Home; the designer's call)
 
 An entry for Slapjam #3 (itch.io/jam/slapjam-ai-3, theme One Button; a mobile portrait browser game, 720 × 1280, touch;
-judged on Fun, Visual Appeal and Theme; submissions close Nov 30, 2026, 15:00 UTC, and can't be updated after). A riff on
+judged on Fun, Visual Appeal and Theme; submissions close Nov 30, 2026, 15:00 UTC, and can't be updated after),
+submitted as Pigment of Imagination, a name since passed on to the three-color variant (branch `three`); the saved
+data keeps its key (`APP_STATE`), for the players' sake. A riff on
 The Floor Is Rainbow's colors: one big round button in the middle of the page, always, the only input, ever (Space and
 Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 page that scales to fit, up to 1.6× (itch's
 720 × 1280 frame). `npm run dev` serves it on port 2291; `npm run build:itch` zips it for itch.io.

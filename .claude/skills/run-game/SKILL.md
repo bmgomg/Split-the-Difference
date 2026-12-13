@@ -1,6 +1,6 @@
 ---
 name: run-game
-description: Launch Pigment of Imagination and drive it in headless Chrome (splash, Home, the launcher, a win, a wrong press, a pause, a loss, then itch's 720 × 1280 frame by touch), reporting the game's state and saving screenshots. Use to run or screenshot the game, or to confirm a change works in the real app.
+description: Launch Split the Difference and drive it in headless Chrome (splash, Home, the launcher, a win, a wrong press, a pause, a loss, then itch's 720 × 1280 frame by touch), reporting the game's state and saving screenshots. Use to run or screenshot the game, or to confirm a change works in the real app.
 ---
 
 # Run the game

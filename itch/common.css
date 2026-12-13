@@ -35,7 +35,7 @@ body {
 	color: var(--ink);
 }
 
-/* the title, as on Home: "Pigment of" smaller and dimmer over "Imagination" */
+/* the title, as on Home: "Split the" smaller and dimmer over "Difference" */
 .title {
 	position: absolute;
 	display: grid;

@@ -46,6 +46,7 @@ Enter press it too). Splash, Home, the launcher and the game on a 450 × 800 pag
 - Each color shows for `START_SHOW` (2.4 s) at first, 5% less each round, down to `MIN_SHOW` (0.9 s).
 - For the first `TRAINING_ROUNDS` (5; `training()` in `game.js`), the line below the button, "Press when the center is
   the mix of the parts", adds "Two parts pull it their way", bright, as on the launcher (the rule that matters most).
+  No recipe dots on the center: you'd match the dots, not learn how the colors look (the designer's call).
 - Hidden parts (`MEMORY_FROM`, round 11; 0 turns it off): from then on, the parts fade to gray once the colors take
   turns, to be remembered; they show again on a win, at the reveal, and while a resumed game counts in. Those rounds
   open longer (`MEMORY_INTRO`, 1.6 s). The first says "Remember the parts".

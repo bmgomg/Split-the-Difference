@@ -53,27 +53,85 @@ describe('a new game', () => {
 });
 
 describe('a round', () => {
-	it('mixes the halves by XOR into a third color', () => {
+	it('makes twelve mixes, one for each hue, of three parts: not all the same, not one of each, one clear at most', () => {
+		const sets = new Set();
+
+		for (const p of G.PARTS) {
+			for (const q of G.PARTS) {
+				for (const r of G.PARTS) {
+					const parts = [p, q, r];
+					const clears = parts.filter((x) => x === G.CLEAR).length;
+					const allSame = p === q && q === r;
+					const oneOfEach = ['r', 'y', 'b'].every((x) => parts.includes(x));
+					const ok = !allSame && !oneOfEach && clears <= 1;
+
+					expect(G.mix(parts) > 0).toBe(ok);
+
+					if (ok) {
+						sets.add(G.mix(parts));
+					}
+				}
+			}
+		}
+
+		expect([...sets].sort((x, y) => x - y)).toEqual(G.COLORS);
+	});
+
+	it('mixes by proportion, round the wheel', () => {
+		const at = (name) => +Object.keys(G.NAME).find((c) => G.NAME[c] === name);
+		expect(G.mix(['r', 'r', 'c'])).toBe(at('red'));
+		expect(G.mix(['y', 'c', 'r'])).toBe(at('orange'));
+		expect(G.mix(['r', 'y', 'r'])).toBe(at('red-orange'));
+		expect(G.mix(['b', 'r', 'r'])).toBe(at('red-purple'));
+		expect(G.mix(['b', 'r', 'b'])).toBe(at('blue-purple'));
+		expect(G.apart(1, 12)).toBe(1);
+		expect(G.apart(2, 11)).toBe(3);
+	});
+
+	it('picks three parts that mix, never the last answer again', () => {
 		for (let i = 0; i < 50; i++) {
+			const last = S.answer;
 			G.newGame();
+			S.answer = last;
 			G.start();
-			expect(S.a).not.toBe(S.b);
-			expect(S.answer).toBe(S.a ^ S.b);
-			expect([S.a, S.b]).not.toContain(S.answer);
-			expect(G.COLORS).toContain(S.answer);
+			expect(S.parts).toHaveLength(3);
+			expect(S.answer).toBe(G.mix(S.parts));
+			expect(S.answer).not.toBe(last);
 		}
 	});
 
-	it('opens with the halves alone, then shows the five others, the answer not first', () => {
+	it('opens with the parts alone, then shows five hues in a row round the wheel, the answer among them, not first', () => {
 		expect(S.phase).toBe('intro');
 		expect(G.current()).toBe(0);
 		run(G.INTRO + 0.05);
 		expect(S.phase).toBe('cycle');
 		expect(S.order).toHaveLength(5);
-		expect(S.order).not.toContain(S.a);
-		expect(S.order).not.toContain(S.b);
+		expect(new Set(S.order).size).toBe(5);
 		expect(S.order).toContain(S.answer);
+		const [first] = S.choices;
+		expect([...S.order].sort((c, d) => G.apart(first, c) - G.apart(first, d))).toEqual(S.choices);
+		expect(S.choices.every((c, i) => !i || (c - S.choices[i - 1] + 12) % 12 === 1)).toBe(true);
 		expect(S.order[0]).not.toBe(S.answer);
+	});
+
+	it('puts the answer anywhere among the five, the same five each pass', () => {
+		const places = new Set();
+
+		for (let i = 0; i < 100; i++) {
+			G.newGame();
+			G.start();
+			places.add(S.choices.indexOf(S.answer));
+		}
+
+		expect([...places].sort()).toEqual([0, 1, 2, 3, 4]);
+		const five = [...S.choices];
+		until(() => S.pass === 3);
+		expect([...S.order].sort((c, d) => c - d)).toEqual([...five].sort((c, d) => c - d));
+	});
+
+	it('wraps round the wheel', () => {
+		expect(G.choices(1, 2)).toEqual([11, 12, 1, 2, 3]);
+		expect(G.choices(12, 0)).toEqual([12, 1, 2, 3, 4]);
 	});
 
 	it('gives 3 stars for the first pass', () => {
@@ -152,7 +210,7 @@ const winTo = (n, stars = 3) => {
 	}
 };
 
-describe('hidden halves', () => {
+describe('hidden parts', () => {
 	it('hide from MEMORY_FROM on, once the colors take turns, after a longer look', () => {
 		winTo(G.MEMORY_FROM - 1);
 		until(() => S.phase === 'cycle');
@@ -175,7 +233,7 @@ describe('practice', () => {
 		G.start();
 	});
 
-	it('is training rounds only: the dots throughout, the halves never hidden', () => {
+	it('is training rounds only, the parts never hidden', () => {
 		winTo(G.MEMORY_FROM + 1);
 		expect(G.training(S.round)).toBe(true);
 		expect(S.timer).toBe(G.INTRO);
@@ -262,15 +320,19 @@ describe('pausing and saving', () => {
 		G.press();
 		run(G.HIT + G.INTRO + 0.5);
 		const snap = JSON.parse(JSON.stringify(G.snapshot()));
-		const { a, b, round, score } = S;
+		const { parts, round, score } = S;
 		G.newGame();
 		G.start();
 		G.restore(snap);
 		expect(S.phase).toBe('paused');
-		expect([S.a, S.b, S.round, S.score]).toEqual([a, b, round, score]);
+		expect([S.parts, S.round, S.score]).toEqual([parts, round, score]);
 		G.resume();
 		run(G.RESUME + 0.05);
 		expect(S.phase).toBe('cycle');
+	});
+
+	it('lets a two-color game go', () => {
+		expect(() => G.restore({ round: 3, a: 4, b: 2, answer: 6 })).toThrow();
 	});
 
 	it('has nothing to save once over', () => {

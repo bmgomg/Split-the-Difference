@@ -1,6 +1,6 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY } from './const';
-	import { COLOR, COLORS, NAME, STREAK_FROM } from './game';
+	import { COLOR, COLORS, HUE, NAME, RECIPE, STREAK_FROM } from './game';
 	import { ss } from './shared.svelte';
 	import Roller from './Roller.svelte';
 	import Stars from './Stars.svelte';
@@ -12,6 +12,10 @@
 	const g = $derived(ss.g);
 
 	const over = $derived(g.phase === 'over');
+
+	// the parts, named, in their colors, in the recipe's order (clear, in the checkerboard's light gray)
+	const PART_NAME = { r: 'red', y: 'yellow', b: 'blue', c: 'clear' };
+	const PART_INK = { r: COLOR[HUE.r], y: COLOR[HUE.y], b: COLOR[HUE.b], c: '#d4d2da' };
 	const best = $derived(Math.max(ss.stats.best, over ? 0 : (g.score ?? 0)));
 </script>
 
@@ -38,14 +42,12 @@
 		</div>
 	{/if}
 
-	<!-- practice has no stars at stake: in their place, the colors, named, with their pigments, as on the launcher -->
+	<!-- practice has no stars at stake: in their place, the colors, round the wheel, with their recipes, as on the
+	     launcher -->
 	{#if g.practice}
 		<div class="strip">
 			{#each COLORS as c (c)}
-				<div class="color">
-					<Swatch color={c} size={28} dots />
-					<span>{NAME[c]}</span>
-				</div>
+				<Swatch color={c} size={26} dots />
 			{/each}
 		</div>
 	{:else}
@@ -71,8 +73,10 @@
 	{:else if g.phase === 'reveal'}
 		<div class="end" in:rise={{ dy: 14, duration: 300 }}>
 			<div class="line">
-				<span style="color: {COLOR[g.a]}">{NAME[g.a]}</span> + <span style="color: {COLOR[g.b]}">{NAME[g.b]}</span> makes
-				<b style="color: {COLOR[g.answer]}">{NAME[g.answer]}</b>
+				{#each RECIPE[g.answer] as p, i (i)}{#if i}<span class="plus">+</span>{/if}<span style="color: {PART_INK[p]}">
+						{PART_NAME[p]}
+					</span>{/each}
+				makes <b style="color: {COLOR[g.answer]}">{NAME[g.answer]}</b>
 			</div>
 		</div>
 	{:else if g.phase === 'ready' || (g.practice && g.phase === 'paused')}
@@ -111,9 +115,9 @@
 		</div>
 		<div class="hint">
 			{#if g.training}
-				Press when the center is the mix of the halves
-				<!-- the rule that matters most, said again while the dots show it at work, as bright as on the launcher -->
-				<div class="key">Shared pigments cancel out</div>
+				Press when the center is the mix of the parts
+				<!-- the rule that matters most, said again, as bright as on the launcher -->
+				<div class="key">Two parts pull it their way</div>
 			{:else if g.streak >= 2 && STREAK_FROM > 0}
 				Perfect streak <span class="gold">×{g.streak}</span>
 			{:else}
@@ -166,17 +170,8 @@
 	/* (as tall as the stars, in their place) */
 	.strip {
 		display: grid;
-		grid-template-columns: repeat(7, 54px);
-	}
-
-	.color {
-		display: grid;
+		grid-template-columns: repeat(12, 35px);
 		justify-items: center;
-		gap: 5px;
-		font-family: RC;
-		font-size: 13px;
-		letter-spacing: 0.03em;
-		color: var(--dim);
 	}
 
 	.note {
@@ -290,6 +285,10 @@
 
 	.gold {
 		color: var(--gold);
+	}
+
+	.plus {
+		margin: 0 0.3em;
 	}
 
 	.rules {

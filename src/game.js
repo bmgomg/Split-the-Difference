@@ -1,27 +1,87 @@
 // The rules, a plain module (no DOM, no Svelte): state S, update(dt), press(), and the events through setHooks.
 //
-// A color is three pigments, three bits: red 100, yellow 010, blue 001. Two colors mix by XOR: the pigments they share
-// cancel out. Seven colors: the rainbow's six and umber (all three).
+// Three parts split the button, each a pigment, red, yellow or blue, or clear (none). They mix by proportion, after
+// Mixed Results: not all three the same, not one of each, and no more than one clear, which leaves twelve mixes, one
+// for each hue of the RYB color wheel: two of a pigment and a clear make the pigment, two pigments and a clear the
+// color halfway between them, two of one pigment and one of another the color a third of the way.
 //
-// A round: two colors split the button, their mix is the answer, and the five colors other than the two take turns in
-// the button's center, a pass showing each once, in a new order each pass. Pressing while the answer shows wins the
-// round: 3 stars in the first pass, 2 in the second, 1 in the third, none in the fourth. A pass lost loses a star; so
-// does a wrong press, which also ends the pass. Losing the fourth ends the game.
+// A round: three parts split the button, their mix is the answer, and five hues in a row round the wheel, the answer
+// somewhere among them, take turns in the button's center, a pass showing each once, in a new order each pass. Pressing
+// while the answer shows wins the round: 3 stars in the first pass, 2 in the second, 1 in the third, none in the
+// fourth. A pass lost loses a star; so does a wrong press, which also ends the pass. Losing the fourth ends the game.
 //
 // The star is lost when the pass ends, not when the answer goes by, so the moment can't give the answer away.
 
-export const RED = 0b100;
-export const YELLOW = 0b010;
-export const BLUE = 0b001;
-export const PIGMENTS = [RED, YELLOW, BLUE];
+// the parts: three pigments, and clear
+export const RED = 'r';
+export const YELLOW = 'y';
+export const BLUE = 'b';
+export const CLEAR = 'c';
+export const PARTS = [RED, YELLOW, BLUE, CLEAR];
 
-// the rainbow's order, then umber
-export const COLORS = [4, 6, 2, 3, 1, 5, 7];
-export const COLOR = { 1: '#4d8ef0', 2: '#ffe600', 3: '#7fc24a', 4: '#ff2a1a', 5: '#b54fd0', 6: '#ff8a1a', 7: '#86583a' };
-export const NAME = { 1: 'blue', 2: 'yellow', 3: 'green', 4: 'red', 5: 'purple', 6: 'orange', 7: 'umber' };
+// The colors: the twelve hues of the wheel, 1 to 12, red round to red-purple (0 is none), each with its one recipe.
+export const COLORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const COLOR = {
+	1: '#ff2a1a',
+	2: '#ff5e14',
+	3: '#ff8f1a',
+	4: '#ffbb12',
+	5: '#ffe600',
+	6: '#bfdc2a',
+	7: '#6fc24a',
+	8: '#21ad9c',
+	9: '#4d8ef0',
+	10: '#7766e6',
+	11: '#b54fd0',
+	12: '#e83a8e'
+};
+export const NAME = {
+	1: 'red',
+	2: 'red-orange',
+	3: 'orange',
+	4: 'yellow-orange',
+	5: 'yellow',
+	6: 'yellow-green',
+	7: 'green',
+	8: 'blue-green',
+	9: 'blue',
+	10: 'blue-purple',
+	11: 'purple',
+	12: 'red-purple'
+};
+export const RECIPE = {
+	1: 'rrc',
+	2: 'rry',
+	3: 'ryc',
+	4: 'ryy',
+	5: 'yyc',
+	6: 'yyb',
+	7: 'ybc',
+	8: 'ybb',
+	9: 'bbc',
+	10: 'rbb',
+	11: 'rbc',
+	12: 'rrb'
+};
+// a pigment's own hue (clear has none)
+export const HUE = { r: 1, y: 5, b: 9, c: 0 };
+
+// the parts in their order, red, yellow, blue, clear
+const sorted = (parts) => [...parts].sort((p, q) => PARTS.indexOf(p) - PARTS.indexOf(q)).join('');
+
+// the hue three parts make, 0 if they make none (all three the same, one of each, or two clears)
+export const mix = (parts) => +(COLORS.find((c) => RECIPE[c] === sorted(parts)) ?? 0);
+
+// how far apart two hues are, round the wheel
+export const apart = (c, d) => Math.min((c - d + 12) % 12, (d - c + 12) % 12);
+
+// The hues taking turns: PASS of them in a row round the wheel, the answer among them, at its place `at` (0 for the
+// first). Not always in the middle, or a pass seen whole would give it away; the same all round, or passes compared
+// would.
+export const PASS = 5;
+export const choices = (answer, at) => Array.from({ length: PASS }, (_, i) => ((answer - at + i + 11) % 12) + 1);
 
 export const STARS = 3;
-export const PASS = 5;
 
 // how long each color shows: a few seconds at first, a little less each round, down to MIN_SHOW
 export const START_SHOW = 2.4;
@@ -29,18 +89,18 @@ export const SHOW_DECAY = 0.95;
 export const MIN_SHOW = 0.9;
 export const showFor = (round) => Math.max(MIN_SHOW, START_SHOW * SHOW_DECAY ** (round - 1));
 
-// a round opens with the two halves alone for a moment, to take them in; so does a game resumed
+// a round opens with the parts alone for a moment, to take them in; so does a game resumed
 export const INTRO = 1.1;
 
-// From this round on, the halves hide (fade to gray) once the colors start taking turns, to be remembered; they show
+// From this round on, the parts hide (fade to gray) once the colors start taking turns, to be remembered; they show
 // again on a win and at the reveal, and while a resumed game counts in. Its rounds open longer, to take them in.
 // 0 turns it off.
 export const MEMORY_FROM = 11;
 export const MEMORY_INTRO = 1.6;
 export const memoryRound = (round) => !S.practice && MEMORY_FROM > 0 && round >= MEMORY_FROM;
 
-// For the first rounds, the halves show their pigments as dots, to learn by. A practice game is all such rounds: the
-// dots throughout, the halves never hidden, the pace no faster than the last of them.
+// The first rounds are to learn by: the hint says how parts mix. A practice game is all such rounds: the parts never
+// hidden, the pace no faster than the last of them.
 export const TRAINING_ROUNDS = 5;
 export const training = (round) => S.practice || round <= TRAINING_ROUNDS;
 
@@ -53,8 +113,6 @@ export const HIT = 1.3;
 export const REVEAL = 1.8;
 // a press this soon after the answer went by still counts, as it was meant for it
 export const GRACE = 0.2;
-
-export const mix = (a, b) => a ^ b;
 
 let random = Math.random;
 export const setRandom = (fn) => (random = fn);
@@ -75,9 +133,11 @@ const shuffle = (list) => {
 export const S = {
 	phase: 'idle',
 	round: 0,
-	a: 0,
-	b: 0,
+	// the three parts, in their places round the button
+	parts: [],
 	answer: 0,
+	// the hues taking turns this round
+	choices: [],
 	order: [],
 	idx: 0,
 	t: 0,
@@ -134,9 +194,9 @@ export function newGame(practice = false) {
 		score: 0,
 		won: 0,
 		shown: 0,
-		a: 0,
-		b: 0,
+		parts: [],
 		answer: 0,
+		choices: [],
 		chances: STARS,
 		pass: 0,
 		idx: 0,
@@ -155,21 +215,15 @@ export function start() {
 }
 
 function startRound() {
-	const last = [S.a, S.b];
-	const lastAnswer = S.answer;
-	let a, b;
-
-	// not the last round's pair again, nor its answer
-	do {
-		a = pick(COLORS);
-		b = pick(COLORS.filter((c) => c !== a));
-	} while ((last.includes(a) && last.includes(b)) || mix(a, b) === lastAnswer);
+	// not the last round's answer again (each hue has the one recipe, so not its parts either)
+	const answer = pick(COLORS.filter((c) => c !== S.answer));
+	const parts = shuffle([...RECIPE[answer]]);
 
 	S.round++;
 	Object.assign(S, {
-		a,
-		b,
-		answer: mix(a, b),
+		parts,
+		answer,
+		choices: choices(answer, Math.floor(random() * PASS)),
 		show: showFor(S.practice ? Math.min(S.round, TRAINING_ROUNDS) : S.round),
 		chances: STARS,
 		pass: 0,
@@ -183,13 +237,13 @@ function startRound() {
 		timer: memoryRound(S.round) ? MEMORY_INTRO : INTRO
 	});
 	S.introLen = S.timer;
-	emit('round', a, b);
+	emit('round', parts);
 }
 
 // a new pass: the five in a new order, not starting with the color just shown, nor, in a round's first pass, with the
-// answer (the halves need a moment's thought)
+// answer (the parts need a moment's thought)
 function newPass() {
-	const others = COLORS.filter((c) => c !== S.a && c !== S.b);
+	const others = S.choices;
 	const lastShown = S.order[S.idx] ?? S.order[S.order.length - 1];
 	let order;
 
@@ -359,7 +413,7 @@ function lose() {
 // the stars a round, the rounds' own (bonuses left out)
 export const average = () => (S.results.length ? S.results.reduce((sum, s) => sum + s, 0) / S.results.length : 0);
 
-// the halves hidden, to be remembered
+// the parts hidden, to be remembered
 export const hidden = () => memoryRound(S.round) && S.phase === 'cycle';
 
 // ---------- pausing, saving ----------
@@ -405,9 +459,9 @@ export function resume() {
 
 const KEPT = [
 	'round',
-	'a',
-	'b',
+	'parts',
 	'answer',
+	'choices',
 	'order',
 	'idx',
 	't',
@@ -442,8 +496,17 @@ export const snapshot = () => {
 	return snap;
 };
 
-// a saved game back, paused
+// a saved game back, paused (a two-color game, saved before the parts came in, is let go)
 export const restore = (snap) => {
+	if (!Array.isArray(snap?.parts) || !mix(snap.parts)) {
+		throw new Error('not a game of parts');
+	}
+
+	// (saved before the hues slid: the answer in the middle)
+	if (!snap.choices?.includes(snap.answer)) {
+		snap = { ...snap, choices: choices(snap.answer, 2) };
+	}
+
 	// (a game saved before practice came in was a challenge)
 	Object.assign(S, { practice: false }, structuredClone(snap), { phase: 'paused', grace: 0, ending: false });
 };

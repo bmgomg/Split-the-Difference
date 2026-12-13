@@ -27,3 +27,7 @@ export const ROTATE_GRACE_MS = 220;
 // ring filling round its rim meanwhile, shown once the hold outlasts a tap
 export const HOLD_MS = 600;
 export const HOLD_SHOW_MS = 120;
+
+// How a clear part looks on the button: 'checker', as in Mixed Results (transparency's checkerboard), or 'glass', the
+// button's own dark face showing through
+export const CLEAR_LOOK = 'checker';

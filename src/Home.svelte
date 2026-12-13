@@ -21,8 +21,8 @@
 </div>
 
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
-	<p>Two colors split the button. In its center, the five others take turns.</p>
-	<p>Press when the center shows <b>the mix of the two halves</b>.</p>
+	<p>Three parts split the button. In its center, colors take turns.</p>
+	<p>Press when the center shows <b>the mix of the three</b>.</p>
 </div>
 
 <style>

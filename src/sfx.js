@@ -80,12 +80,13 @@ const kitFor = (ctx) => {
 	return { tone, noise };
 };
 
-// C major pentatonic and its neighbors, bright and consonant together: each color has its own note, so the center's
-// turns are a tune, and a round's halves a chord.
+// C major pentatonic and its neighbors, bright and consonant together: each color has its own note, rising round the
+// wheel, so the center's turns are a tune (neighbors on the wheel, neighbors in pitch), and a round's parts a chord.
 const G3 = 196;
 const C4 = 262;
 const E4 = 330;
 const G4 = 392;
+const A4 = 440;
 const C5 = 523;
 const D5 = 587;
 const E5 = 659;
@@ -93,11 +94,14 @@ const G5 = 784;
 const A5 = 880;
 const C6 = 1047;
 const E6 = 1319;
+const D6 = 1175;
 const G6 = 1568;
 const C7 = 2093;
 
-// red C, orange D, yellow E, green G, blue A, purple C', umber low G
-export const NOTE = { 4: C5, 6: D5, 2: E5, 3: G5, 1: A5, 5: C6, 7: G4 };
+// red E, round the wheel to red-purple G''
+export const NOTE = { 1: E4, 2: G4, 3: A4, 4: C5, 5: D5, 6: E5, 7: G5, 8: A5, 9: C6, 10: D6, 11: E6, 12: G6 };
+// a part's note: its pigment's (clear has none)
+const PART_NOTE = { r: NOTE[1], y: NOTE[5], b: NOTE[9] };
 
 const bell = (tone, f, { vol = 0.05, dur = 0.6, at = 0, pan } = {}) => {
 	tone({ f, type: 'sine', dur, vol, at, attack: 0.004, pan });
@@ -130,11 +134,19 @@ export const voices = {
 		noise({ f: dir > 0 ? 500 : 900, to: dir > 0 ? 1600 : 400, dur: ms / 1000, vol: 0.045, pan: dir * 0.6, panTo: -dir * 0.6 }),
 
 	// ---------- the game ----------
-	// a round: the halves spin in, their chord
-	round: ({ tone, noise }, a, b) => {
+	// a round: the parts spin in, their chord (a clear, a breath)
+	round: ({ tone, noise }, parts) => {
 		noise({ f: 300, to: 2400, q: 1.5, dur: 0.45, vol: 0.03 });
-		bell(tone, NOTE[a] / 2, { vol: 0.04, dur: 1.1, at: 0.25, pan: -0.4 });
-		bell(tone, NOTE[b] / 2, { vol: 0.04, dur: 1.1, at: 0.31, pan: 0.4 });
+		parts.forEach((p, i) => {
+			const at = 0.25 + i * 0.06;
+			const pan = [0, 0.4, -0.4][i];
+
+			if (PART_NOTE[p]) {
+				bell(tone, PART_NOTE[p], { vol: 0.035, dur: 1.1, at, pan });
+			} else {
+				noise({ f: 4000, to: 6000, q: 2, dur: 0.5, vol: 0.015, at, pan });
+			}
+		});
 	},
 	// the center's next color, its note
 	show: ({ tone }, color) => bell(tone, NOTE[color], { vol: 0.035, dur: 0.5 }),

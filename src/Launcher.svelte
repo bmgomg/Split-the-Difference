@@ -1,18 +1,16 @@
 <script>
 	import { BUTTON, BUTTON_TOP, DY } from './const';
-	import { COLORS, NAME } from './game';
+	import { COLORS, mix } from './game';
 	import Swatch from './Swatch.svelte';
 
-	// The launcher, between Home and the game: the colors and their pigments above the button, how they mix below it, the music's credit at the foot. The button says Play, or, with a game left under way, Resume and New game in turn.
+	// The launcher, between Home and the game: the colors, round the wheel, and their recipes above the button, how
+	// parts mix below it, the music's credit at the foot. The button says Challenge, Practice and Home in turn.
 
-	const R = 4;
-	const Y = 2;
-	const B = 1;
 	const MIXES = [
-		{ sum: [R, Y], text: 'pigments add up' },
+		{ parts: ['r', 'r', 'c'], text: 'clear adds nothing' },
+		{ parts: ['r', 'y', 'c'], text: 'two pigments meet halfway' },
 		// the rule that matters most, and surprises most: it stands out (the designer's call)
-		{ sum: [R | Y, Y], text: 'shared pigments cancel out', key: true },
-		{ sum: [R | Y | B, B], text: 'umber has all three' }
+		{ parts: ['r', 'r', 'y'], text: 'two parts pull it their way', key: true }
 	];
 </script>
 
@@ -28,25 +26,25 @@
 	<div class="heading">The colors</div>
 	<div class="colors">
 		{#each COLORS as c (c)}
-			<div class="color">
-				<Swatch color={c} size={38} dots />
-				<span>{NAME[c]}</span>
-			</div>
+			<Swatch color={c} size={28} dots />
 		{/each}
 	</div>
-	<p class="intro">Each is made of pigments: <b class="r">red</b>, <b class="y">yellow</b>, <b class="b">blue</b>.</p>
+	<p class="intro">
+		Each is three parts: <b class="r">red</b>, <b class="y">yellow</b>, <b class="b">blue</b>, or <b class="c">clear</b>.
+	</p>
 </div>
 
 <div class="bottom" style="top: {BUTTON_TOP + BUTTON}px; height: {DY - BUTTON_TOP - BUTTON}px;">
 	<div class="heading">Mixing</div>
 	<div class="mixes">
-		{#each MIXES as { sum, text, key } (text)}
+		{#each MIXES as { parts, text, key } (text)}
 			<div class="sum">
-				<Swatch color={sum[0]} size={22} />
-				{@render plus()}
-				<Swatch color={sum[1]} size={22} />
+				{#each parts as p, i (i)}
+					{#if i}{@render plus()}{/if}
+					<Swatch part={p} size={22} />
+				{/each}
 				{@render arrow()}
-				<Swatch color={sum[0] ^ sum[1]} size={22} />
+				<Swatch color={mix(parts)} size={22} />
 			</div>
 			<div class="caption" class:key>{text}</div>
 		{/each}
@@ -84,17 +82,8 @@
 
 	.colors {
 		display: grid;
-		grid-template-columns: repeat(7, 54px);
-	}
-
-	.color {
-		display: grid;
+		grid-template-columns: repeat(12, 35px);
 		justify-items: center;
-		gap: 6px;
-		font-family: RC;
-		font-size: 14px;
-		letter-spacing: 0.03em;
-		color: var(--dim);
 	}
 
 	.intro {
@@ -111,6 +100,9 @@
 	}
 	.b {
 		color: #6fa4ff;
+	}
+	.c {
+		color: #d4d2da;
 	}
 
 	.bottom {

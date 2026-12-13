@@ -1,13 +1,13 @@
 <script>
 	import { untrack } from 'svelte';
-	import { BUTTON, BUTTON_TOP, DX, HOLD_MS, HOLD_SHOW_MS, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS } from './const';
-	import { COLOR, PIGMENTS } from './game';
+	import { BUTTON, BUTTON_TOP, CLEAR_LOOK, DX, HOLD_MS, HOLD_SHOW_MS, PAGE_SLIDE_MS, ROTATE_GRACE_MS, ROTATE_MS } from './const';
+	import { COLOR, HUE } from './game';
 	import { act, labels, pause, ss } from './shared.svelte';
 	import { sfx, wakeAudio } from './sfx';
 	import { rise } from './utils';
 
 	// The one button, the game's only input, always here in the middle of the page. It's the game itself while a round
-	// is on (two colors split it, the others taking turns in its center); otherwise it says what a press will do, and
+	// is on (three parts split it, the hues nearest their mix taking turns in its center); otherwise it says what a press will do, and
 	// when there's more than one thing it could do, it says each in turn, a ring round its rim running out meanwhile:
 	// press while it says what you want.
 
@@ -194,7 +194,7 @@
 		}
 	});
 
-	// a round spins its halves in
+	// a round spins its parts in
 	let lastRound = ss.roundId;
 	$effect(() => {
 		if (ss.roundId !== lastRound) {
@@ -249,7 +249,19 @@
 		return 0;
 	});
 
-	const training = $derived(game && g.training);
+	// The parts: three wedges, the first at the top, the others round the button; each a pigment's color, or clear.
+	// Hidden, each a gray of its own.
+	const R_WEDGE = R_FACE + 2;
+	const at = (deg, r = R_WEDGE) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
+	const wedge = (i) => {
+		const [x1, y1] = at(-150 + i * 120);
+		const [x2, y2] = at(-30 + i * 120);
+		return `M0 0L${x1} ${y1}A${R_WEDGE} ${R_WEDGE} 0 0 1 ${x2} ${y2}Z`;
+	};
+	const WEDGES = [0, 1, 2].map(wedge);
+	const SEAMS = [0, 1, 2].map((i) => at(-30 + i * 120));
+	const GRAYS = ['#35333d', '#2d2b34', '#312f39'];
+	const partFill = (p) => (HUE[p] ? COLOR[HUE[p]] : CLEAR_LOOK === 'checker' ? '#d4d2da' : 'transparent');
 
 	// the light the button gives the page round it: the center's color while playing, a slow rainbow otherwise
 	const glow = $derived(game ? (center ? COLOR[center] : '#ffffff') : '#ffffff');
@@ -275,33 +287,6 @@
 	}
 </script>
 
-<!-- the pigments of a color: three dots, red, yellow, blue, top to bottom, each filled if the color has it, on a
-     panel bent round the button's center, halfway between the well and the rim; side: -1 left, 1 right -->
-{#snippet dots(color, side)}
-	{@const r = 64}
-	{@const step = 16 / r}
-	{@const end = 18 / r}
-	<g>
-		<path
-			d="M {side * r * Math.cos(end)} {-r * Math.sin(end)} A {r} {r} 0 0 {side > 0 ? 1 : 0} {side * r * Math.cos(end)} {r * Math.sin(end)}"
-			fill="none"
-			stroke="#0d0c10b8"
-			stroke-width="18"
-			stroke-linecap="round"
-		/>
-		{#each PIGMENTS as p, i (p)}
-			<circle
-				cx={side * r * Math.cos((i - 1) * step)}
-				cy={r * Math.sin((i - 1) * step)}
-				r="5"
-				fill={color & p ? COLOR[p] : 'none'}
-				stroke={color & p ? '#0006' : '#ffffff40'}
-				stroke-width={color & p ? 1 : 1.2}
-			/>
-		{/each}
-	</g>
-{/snippet}
-
 <div class="spot" style="left: {DX / 2 - BUTTON / 2}px; top: {BUTTON_TOP}px; width: {BUTTON}px; height: {BUTTON}px;">
 	<!-- the light round it -->
 	<div class="halo" class:dim={game}></div>
@@ -315,7 +300,7 @@
 		role="button"
 		aria-disabled={inert}
 		tabindex="-1"
-		aria-label={game ? 'Press when the center is the mix of the halves' : label?.text}
+		aria-label={game ? 'Press when the center is the mix of the parts' : label?.text}
 		data-label={label?.text ?? ''}
 		onpointerdown={onPointerDown}
 	>
@@ -350,13 +335,19 @@
 					<stop offset="1" stop-color="#16151b" />
 				</radialGradient>
 				<linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0" stop-color={COLOR[4]} />
-					<stop offset="0.2" stop-color={COLOR[6]} />
-					<stop offset="0.4" stop-color={COLOR[2]} />
-					<stop offset="0.6" stop-color={COLOR[3]} />
-					<stop offset="0.8" stop-color={COLOR[1]} />
-					<stop offset="1" stop-color={COLOR[5]} />
+					<stop offset="0" stop-color={COLOR[1]} />
+					<stop offset="0.2" stop-color={COLOR[3]} />
+					<stop offset="0.4" stop-color={COLOR[5]} />
+					<stop offset="0.6" stop-color={COLOR[7]} />
+					<stop offset="0.8" stop-color={COLOR[9]} />
+					<stop offset="1" stop-color={COLOR[11]} />
 				</linearGradient>
+				<!-- clear: transparency's checkerboard -->
+				<pattern id="checker" width="20" height="20" patternUnits="userSpaceOnUse">
+					<rect width="20" height="20" fill="#d4d2da" />
+					<rect width="10" height="10" fill="#a6a4ae" />
+					<rect x="10" y="10" width="10" height="10" fill="#a6a4ae" />
+				</pattern>
 				<clipPath id="face-clip"><circle r={R_FACE} /></clipPath>
 			</defs>
 
@@ -393,29 +384,18 @@
 				<circle r={R_FACE} fill="url(#text-face)" />
 
 				<g bind:this={spinner} class="spinner">
-					<!-- the game: the two halves -->
+					<!-- the game: the three parts -->
 					<g class="layer" style="opacity: {game ? 1 : 0}">
-						<rect
-							class="half"
-							x={-R_FACE}
-							y={-R_FACE}
-							width={R_FACE}
-							height={R_FACE * 2}
-							style="fill: {g.hidden ? '#35333d' : (COLOR[g.a] ?? '#222')}"
-						/>
-						<rect
-							class="half"
-							x="0"
-							y={-R_FACE}
-							width={R_FACE}
-							height={R_FACE * 2}
-							style="fill: {g.hidden ? '#2d2b34' : (COLOR[g.b] ?? '#222')}"
-						/>
-						<line x1="0" y1={-R_FACE} x2="0" y2={R_FACE} stroke="#0000004d" stroke-width="1.5" />
-						<g class="layer" style="opacity: {training ? 1 : 0}">
-							{@render dots(g.a, -1)}
-							{@render dots(g.b, 1)}
-						</g>
+						{#each WEDGES as d, i (i)}
+							{@const p = g.parts?.[i]}
+							<path class="part" {d} style="fill: {g.hidden ? GRAYS[i] : p ? partFill(p) : '#222'}" />
+							{#if p && !HUE[p] && CLEAR_LOOK === 'checker'}
+								<path class="layer" {d} fill="url(#checker)" style="opacity: {g.hidden ? 0 : 1}" />
+							{/if}
+						{/each}
+						{#each SEAMS as [x, y], i (i)}
+							<line x1="0" y1="0" x2={x} y2={y} stroke="#0000004d" stroke-width="1.5" />
+						{/each}
 					</g>
 
 					<!-- the words -->
@@ -425,9 +405,9 @@
 								{@const ls = lines(label.text)}
 								<g class="label" in:rise={{ dy: 22, duration: 300, delay: 120 }} out:rise={{ dy: -22, duration: 220 }}>
 									{#each ls as line, i (i)}
-										<text y={(i - (ls.length - 1) / 2) * 32 + (label.sub ? -6 : 4)} class="word" class:long={ls.length > 1} use:fit
-												>{line}</text
-											>
+										<text y={(i - (ls.length - 1) / 2) * 32 + (label.sub ? -6 : 4)} class="word" class:long={ls.length > 1} use:fit>
+											{line}
+										</text>
 									{/each}
 									{#if label.sub}
 										<text y={(ls.length - 1) * 16 + 30} class="sub">{label.sub}</text>
@@ -520,7 +500,7 @@
 	.halo {
 		margin: -34px;
 		border-radius: 50%;
-		background: conic-gradient(#ff2a1a, #ff8a1a, #ffe600, #7fc24a, #4d8ef0, #b54fd0, #86583a, #ff2a1a);
+		background: conic-gradient(#ff2a1a, #ff8f1a, #ffe600, #6fc24a, #21ad9c, #4d8ef0, #b54fd0, #e83a8e, #ff2a1a);
 		filter: blur(34px);
 		opacity: 0.3;
 		animation: turn 24s linear infinite;
@@ -586,7 +566,7 @@
 		transition: opacity 0.45s;
 	}
 
-	.half {
+	.part {
 		transition: fill 0.5s;
 	}
 

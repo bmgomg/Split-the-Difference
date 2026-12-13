@@ -155,12 +155,12 @@ const say = (text, kind = '') => (ss.feedback = { text, kind, id: (ss.feedback?.
 const HIT_WORDS = ['Just in time', 'Phew!', 'Nice!', 'Perfect!'];
 
 G.setHooks({
-	round: (a, b) => {
+	round: (parts) => {
 		ss.roundId++;
-		sfx.round(a, b);
+		sfx.round(parts);
 
 		if (G.memoryRound(G.S.round) && G.S.round === G.MEMORY_FROM) {
-			say('Remember the halves');
+			say('Remember the parts');
 		}
 
 		persistGame();
@@ -210,8 +210,7 @@ export function sync() {
 	ss.g = {
 		phase: S.phase,
 		round: S.round,
-		a: S.a,
-		b: S.b,
+		parts: S.parts,
 		answer: S.answer,
 		current: G.current(),
 		chances: S.chances,
